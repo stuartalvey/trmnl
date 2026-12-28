@@ -76,7 +76,7 @@
     if(u.getUTCMonth()!==month||u.getUTCDate()!==day||!validDay(recorded)||updated>localNow+300000)return {...missing,note:"Oura undated"};
     const current=recorded===today, old=!current||(localNow-updated)/60000>MAX_OURA_AGE;
     // Only current-day native score syncs may be called fresh; retain older values with explicit old/date marker.
-    return {readiness,sleep,day:recorded,note:current?"Oura "+localClock(updated)+(old?" old":""):"Oura "+shortDate(recorded)+" old",old};
+    return {readiness,sleep,day:recorded,note:current?(old?localClock(updated)+" stale":"Oura "+localClock(updated)):shortDate(recorded)+" stale",old};
   }
   function stuOura(native,hi,today) {
     const r=score(hi.hiReadiness), s=score(hi.hiSleep);
@@ -90,21 +90,33 @@
     const count=typeof row.stepCount==="string"&&/^\d+$/.test(row.stepCount.trim())?Number(row.stepCount):null;
     const localNow=(now+offset)*1000,today=localDay(localNow),day=row.stepDate;
     if(!Number.isSafeInteger(count)||count<0||!validDay(day)||!today||day>today)return missing;
-    if(day!==today)return {count,note:shortDate(day)+" old",old:true};
+    if(day!==today)return {count,note:shortDate(day)+" stale",old:true};
     const sourceAt=row.stepAt,stamp=Date.parse(sourceAt),kind=row.stepKind;
     if(!sourceAt||!Number.isFinite(stamp)||!kind||stamp>now*1000+300000||localDay(stamp+offset*1000)!==today)
       return {count,note:"Today · time?",old:true};
     const old=(now*1000-stamp)/60000>MAX_STEP_AGE;
-    return {count,note:localClock(stamp+offset*1000)+(old?" old":""),old};
+    return {count,note:localClock(stamp+offset*1000)+(old?" stale":""),old};
+  }
+  // Original Today’s Balance split formula, unchanged from the archived markup.
+  function calculate(stuart, ali) {
+    if (!Number.isFinite(stuart) || !Number.isFinite(ali) || stuart < 0 || stuart > 100 || ali < 0 || ali > 100 || stuart + ali <= 0) return null;
+    var stuartPercent = Math.round(stuart * 100 / (stuart + ali));
+    return { stuart: stuartPercent, ali: 100 - stuartPercent };
+  }
+  function balanceSplit(stuart,ali,today) {
+    if(!stuart || !ali || stuart.old || ali.old || stuart.day!==today || ali.day!==today)return null;
+    return calculate(stuart.readiness,ali.readiness);
   }
   function render() {
     const card=document.querySelector("[data-health-card]");if(!card)return;
     const now=Number(card.dataset.now),offset=Number(card.dataset.utcOffset),today=localDay((now+offset)*1000);
     if(!today)return;
+    const personStates={};
     for(const row of card.querySelectorAll("[data-health-person]")){
       const person=row.dataset.healthPerson, node=card.querySelector('template[data-health-source="'+person+'"]');
       const raw=node && node.content?node.content.textContent:"";
       const native=nativeOura(raw,now,offset), oura=person==="stu"?stuOura(native,card.dataset,today):native, steps=stepSnapshot(row.dataset,now,offset);
+      personStates[person]={row,oura};
       function set(selector,value,old){const e=row.querySelector(selector);if(e){e.textContent=value;e.setAttribute("data-health-old",String(!!old));}}
       set("[data-readiness]",oura.readiness===null?dash:String(oura.readiness),oura.old);
       set("[data-sleep]",oura.sleep===null?dash:String(oura.sleep),oura.old);
@@ -112,8 +124,13 @@
       set("[data-steps]",steps.count===null?dash:steps.count.toLocaleString("en-US"),steps.old);
       set("[data-step-note]",steps.note,steps.old);
     }
+    const balance=balanceSplit(personStates.stu?.oura,personStates.ali?.oura,today);
+    for(const person of ["stu","ali"]){
+      const el=personStates[person]?.row?.querySelector("[data-health-split]");
+      if(el){el.textContent=balance?String(balance[person==="stu"?"stuart":"ali"])+"%":dash;el.setAttribute("data-health-old",String(!balance));}
+    }
   }
-  root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score};
+  root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score,calculate,balanceSplit};
   if(typeof document!=="undefined"){
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
   }
