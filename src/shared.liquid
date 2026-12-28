@@ -28,93 +28,97 @@
 </svg>
 {% endtemplate %}
 
-{% comment %}Readiness adapter and chart binding. Runtime Oura payloads are never stored in this file.{% endcomment %}
+{% comment %}Compact private health adapter. Source payloads remain in the same TRMNL plugin merge; no outside calls.{% endcomment %}
 <script>
-/* AlveyBalance:start */
-(function (root) {
+/* AlveyHealthSnapshot:start */
+(function(root) {
   "use strict";
-  var MAX_AGE_MINUTES = 360;
-  var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-
-  function parseSnapshot(markup, nowSeconds, utcOffsetSeconds) {
-    if (typeof markup !== "string" || !markup.trim()) return { status: "missing", score: null };
-    // The third-party Oura plugin currently exposes rendered markup, not raw scores.
-    // Match only the numeric value immediately followed by its Readiness label.
-    var scoreMatch = markup.match(/<span\b[^>]*class=["'][^"']*\bvalue\b[^"']*["'][^>]*>\s*(\d{1,3})\s*<\/span>\s*<span\b[^>]*>\s*Readiness\s*<\/span>/i);
-    if (!scoreMatch) return { status: "missing", score: null };
-    var score = Number(scoreMatch[1]);
-    if (!Number.isInteger(score) || score < 0 || score > 100) return { status: "invalid", score: null };
-    var updated = markup.match(/Last\s+updated:\s*(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
-    if (!updated || !Number.isFinite(nowSeconds) || !Number.isFinite(utcOffsetSeconds)) return { status: "undated", score: score };
-    var month = MONTHS[updated[2].slice(0, 3).toLowerCase()];
-    var day = Number(updated[1]);
-    var hour = Number(updated[3]);
-    var minute = Number(updated[4]);
-    if (updated[5]) {
-      if (hour < 1 || hour > 12) return { status: "undated", score: score };
-      hour = hour % 12 + (updated[5].toLowerCase() === "pm" ? 12 : 0);
-    }
-    if (month === undefined || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59) return { status: "undated", score: score };
-    var localNow = new Date((nowSeconds + utcOffsetSeconds) * 1000);
-    if (month !== localNow.getUTCMonth() || day !== localNow.getUTCDate()) return { status: "stale", score: score };
-    var updatedMs = Date.UTC(localNow.getUTCFullYear(), month, day, hour, minute);
-    var ageMinutes = (localNow.getTime() - updatedMs) / 60000;
-    if (ageMinutes > MAX_AGE_MINUTES || ageMinutes < -5) return { status: "stale", score: score };
-    return { status: "fresh", score: score };
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MAX_OURA_AGE = 360, MAX_STEP_AGE = 120;
+  const dash = "—";
+  const localClock = ms => {
+    const t = new Date(ms), h = t.getUTCHours();
+    return (h % 12 || 12) + ":" + String(t.getUTCMinutes()).padStart(2,"0") + (h < 12 ? "a" : "p");
+  };
+  function localDay(ms) {
+    try { return new Date(ms).toISOString().slice(0,10); } catch (_) { return ""; }
   }
-
-  function calculate(stuart, ali) {
-    if (!Number.isFinite(stuart) || !Number.isFinite(ali) || stuart < 0 || stuart > 100 || ali < 0 || ali > 100 || stuart + ali <= 0) return null;
-    var stuartPercent = Math.round(stuart * 100 / (stuart + ali));
-    return { stuart: stuartPercent, ali: 100 - stuartPercent };
+  function shortDate(day) {
+    return MONTHS[Number(day.slice(5,7))-1] + " " + Number(day.slice(8,10));
   }
-
-  function buildState(stuartMarkup, aliMarkup, nowSeconds, utcOffsetSeconds) {
-    var stuart = parseSnapshot(stuartMarkup, nowSeconds, utcOffsetSeconds);
-    var ali = parseSnapshot(aliMarkup, nowSeconds, utcOffsetSeconds);
-    var balance = stuart.status === "fresh" && ali.status === "fresh" ? calculate(stuart.score, ali.score) : null;
-    return { stuart: stuart, ali: ali, balance: balance, status: balance ? "ready" : "waiting" };
+  function validDay(s) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(s || "") && localDay(Date.parse(s+"T00:00:00Z")) === s;
   }
-
-  root.AlveyBalance = { parseSnapshot: parseSnapshot, calculate: calculate, buildState: buildState };
-
+  function score(x) {
+    if (typeof x === "number") return Number.isInteger(x) && x>=0 && x<=100 ? x : null;
+    if (typeof x !== "string" || !/^\d{1,3}$/.test(x.trim())) return null;
+    const n=Number(x); return n>=0 && n<=100 ? n : null;
+  }
+  function scoreMarkup(markup,label) {
+    const pattern=/<span\b[^>]*class=["'][^"']*\bvalue\b[^"']*["'][^>]*>\s*(\d{1,3})\s*<\/span>\s*<span\b[^>]*>\s*(Readiness|Sleep)\s*<\/span>/gi;
+    let m;while((m=pattern.exec(markup))!==null){if(m[2].toLowerCase()===label.toLowerCase())return score(m[1]);}
+    return null;
+  }
+  function nativeOura(markup,now,offset) {
+    const missing={readiness:null,sleep:null,note:"Oura —",old:true,day:null};
+    if (typeof markup !== "string" || !markup.trim() || !Number.isFinite(now) || !Number.isFinite(offset)) return missing;
+    const readiness=scoreMarkup(markup,"Readiness"), sleep=scoreMarkup(markup,"Sleep");
+    if (readiness===null && sleep===null) return missing;
+    const m=markup.match(/Last\s+updated:\s*(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+    if(!m) return {...missing,note:"Oura undated"};
+    const month=MONTHS.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase()), day=+m[1], minute=+m[4]; let hour=+m[3];
+    if(m[5]) {if(hour<1||hour>12)return {...missing,note:"Oura undated"};hour=hour%12+(m[5].toLowerCase()==="pm"?12:0);}
+    if(month<0||day<1||day>31||minute>59||hour>23)return {...missing,note:"Oura undated"};
+    const localNow=(now+offset)*1000, today=localDay(localNow), y=new Date(localNow).getUTCFullYear();
+    let updated=Date.UTC(y,month,day,hour,minute); // Oura rendered update stamp is local, as in the existing adapter.
+    if (updated>localNow+300000 && month===11 && new Date(localNow).getUTCMonth()===0) updated=Date.UTC(y-1,month,day,hour,minute);
+    const u=new Date(updated), recorded=localDay(updated);
+    if(u.getUTCMonth()!==month||u.getUTCDate()!==day||!validDay(recorded)||updated>localNow+300000)return {...missing,note:"Oura undated"};
+    const current=recorded===today, old=!current||(localNow-updated)/60000>MAX_OURA_AGE;
+    // Only current-day native score syncs may be called fresh; retain older values with explicit old/date marker.
+    return {readiness,sleep,day:recorded,note:current?"Oura "+localClock(updated)+(old?" old":""):"Oura "+shortDate(recorded)+" old",old};
+  }
+  function stuOura(native,hi,today) {
+    const r=score(hi.hiReadiness), s=score(hi.hiSleep);
+    // A verified private same-day aggregate wins only when both actual provider dates equal today.
+    if(hi.hiAsOf===today&&hi.hiReadinessDate===today&&hi.hiSleepDate===today&&r!==null&&s!==null)
+      return {readiness:r,sleep:s,note:"Oura today",old:false,day:today};
+    return native;
+  }
+  function stepSnapshot(row,now,offset) {
+    const missing={count:null,note:"No data",old:true};
+    const count=typeof row.stepCount==="string"&&/^\d+$/.test(row.stepCount.trim())?Number(row.stepCount):null;
+    const localNow=(now+offset)*1000,today=localDay(localNow),day=row.stepDate;
+    if(!Number.isSafeInteger(count)||count<0||!validDay(day)||!today||day>today)return missing;
+    if(day!==today)return {count,note:shortDate(day)+" old",old:true};
+    const sourceAt=row.stepAt,stamp=Date.parse(sourceAt),kind=row.stepKind;
+    if(!sourceAt||!Number.isFinite(stamp)||!kind||stamp>now*1000+300000||localDay(stamp+offset*1000)!==today)
+      return {count,note:"Today · time?",old:true};
+    const old=(now*1000-stamp)/60000>MAX_STEP_AGE;
+    return {count,note:localClock(stamp+offset*1000)+(old?" old":""),old};
+  }
   function render() {
-    var card = document.querySelector("[data-balance-card]");
-    if (!card) return;
-    function source(name) {
-      var node = card.querySelector('template[data-balance-source="' + name + '"]');
-      return node && node.content ? node.content.textContent : "";
+    const card=document.querySelector("[data-health-card]");if(!card)return;
+    const now=Number(card.dataset.now),offset=Number(card.dataset.utcOffset),today=localDay((now+offset)*1000);
+    if(!today)return;
+    for(const row of card.querySelectorAll("[data-health-person]")){
+      const person=row.dataset.healthPerson, node=card.querySelector('template[data-health-source="'+person+'"]');
+      const raw=node && node.content?node.content.textContent:"";
+      const native=nativeOura(raw,now,offset), oura=person==="stu"?stuOura(native,card.dataset,today):native, steps=stepSnapshot(row.dataset,now,offset);
+      function set(selector,value,old){const e=row.querySelector(selector);if(e){e.textContent=value;e.setAttribute("data-health-old",String(!!old));}}
+      set("[data-readiness]",oura.readiness===null?dash:String(oura.readiness),oura.old);
+      set("[data-sleep]",oura.sleep===null?dash:String(oura.sleep),oura.old);
+      set("[data-oura-note]",oura.note,oura.old);
+      set("[data-steps]",steps.count===null?dash:steps.count.toLocaleString("en-US"),steps.old);
+      set("[data-step-note]",steps.note,steps.old);
     }
-    function text(selector, value) {
-      var node = card.querySelector(selector);
-      if (node) node.textContent = value;
-    }
-    var state = buildState(source("stuart"), source("ali"), Number(card.dataset.now), Number(card.dataset.utcOffset));
-    text("[data-balance-stuart-score]", state.stuart.status === "fresh" ? String(state.stuart.score) : "—");
-    text("[data-balance-ali-score]", state.ali.status === "fresh" ? String(state.ali.score) : "—");
-    var arc = card.querySelector("[data-balance-stuart-arc]");
-    var chart = card.querySelector("[data-balance-chart]");
-    if (state.balance) {
-      text("[data-balance-stuart-percent]", state.balance.stuart + "%");
-      text("[data-balance-ali-percent]", state.balance.ali + "%");
-      text("[data-balance-status]", "Oura readiness");
-      if (arc) arc.setAttribute("stroke-dasharray", state.balance.stuart + " " + state.balance.ali);
-      if (chart) chart.setAttribute("aria-label", "Readiness balance: Stuart " + state.balance.stuart + " percent, Ali " + state.balance.ali + " percent");
-    } else {
-      text("[data-balance-stuart-percent]", "—");
-      text("[data-balance-ali-percent]", "—");
-      text("[data-balance-status]", "Sync Oura");
-      if (arc) arc.setAttribute("stroke-dasharray", "0 100");
-      if (chart) chart.setAttribute("aria-label", "Balance unavailable: current-day readiness needed");
-    }
-    card.dataset.balanceState = state.status;
   }
-  if (typeof document !== "undefined") {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render, { once: true });
-    else render();
+  root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score};
+  if(typeof document!=="undefined"){
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
   }
-})(typeof window !== "undefined" ? window : globalThis);
-/* AlveyBalance:end */
+})(typeof window!=="undefined"?window:globalThis);
+/* AlveyHealthSnapshot:end */
 </script>
 
 {% comment %}
