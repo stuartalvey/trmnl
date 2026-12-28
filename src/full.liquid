@@ -27,6 +27,39 @@
 {% assign now_ts = trmnl.system.timestamp_utc | plus: 0 %}
 {% assign local_now = now_ts | plus: trmnl.user.utc_offset %}
 {% assign today = local_now | date: '%Y-%m-%d' %}
+{% comment %}Prefer existing detailed Open-Meteo source when its same-location forecast is fresh; retain basic source fallback. No extra feed.{% endcomment %}
+{% assign detailed_weather = private_plugin_536164.merge_variables %}
+{% assign weather_local_iso = local_now | date: '%Y-%m-%dT%H:%M' %}
+{% assign detailed_age = nil %}
+{% assign use_detailed = false %}
+{% if detailed_weather.current.time != nil and detailed_weather.timezone == 'America/Indiana/Indianapolis' %}
+  {% assign detailed_ts = detailed_weather.current.time | date: '%s' | plus: 0 %}
+  {% assign detailed_age = local_now | minus: detailed_ts %}
+  {% for forecast_day in detailed_weather.daily.time %}
+    {% if forecast_day == today and detailed_age >= -3600 and detailed_age <= 10800 %}
+      {% assign weather = detailed_weather %}{% assign use_detailed = true %}{% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% assign weather_age = nil %}{% if weather.current.time != nil %}
+  {% assign weather_source_ts = weather.current.time | date: '%s' | plus: 0 %}
+  {% assign weather_age = local_now | minus: weather_source_ts %}
+{% endif %}
+{% assign weather_current_fresh = false %}{% if weather_age != nil and weather_age >= -3600 and weather_age <= 10800 %}{% assign weather_current_fresh = true %}{% endif %}
+{% assign wet_hour = nil %}{% assign checked_hours = 0 %}{% assign known_hours = 0 %}
+{% if use_detailed %}
+  {% for time in weather.hourly.time %}
+    {% if time >= weather_local_iso and checked_hours < 24 %}
+      {% assign chance = weather.hourly.precipitation_probability[forloop.index0] %}
+      {% if chance != nil %}
+        {% assign known_hours = known_hours | plus: 1 %}
+        {% if wet_hour == nil and chance >= 40 %}{% assign wet_hour = time %}{% endif %}
+      {% endif %}
+      {% assign checked_hours = checked_hours | plus: 1 %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
 
 {% comment %}iOS Gazette: shared styles synced from design/gazette.css; no branding displayed{% endcomment %}
 <style>
@@ -91,6 +124,15 @@
 .gz-home .gz-health-note[data-health-old="true"] {font-weight:750;color:#111;}
 .gz-home .gz-health-step-cell {text-align:center;min-width:0;}
 .gz-home .gz-health-oura-group {min-width:0;line-height:1;}
+.gz-home .gz-weather-mast {font-size:13px!important;line-height:1.08;white-space:nowrap;}
+.gz-home .gz-weather-day {display:flex;gap:6px;align-items:flex-start;width:100%;min-width:0;}
+.gz-home .gz-weather-day > svg {width:33px!important;height:33px!important;flex:0 0 33px;}
+.gz-home .gz-weather-copy {display:flex;flex-direction:column;flex:1;min-width:0;gap:1px;}
+.gz-home .gz-weather-top {display:flex;justify-content:space-between;align-items:baseline;gap:5px;}
+.gz-home .gz-weather-temps {font-size:16px!important;line-height:1.05;font-weight:750;white-space:nowrap;}
+.gz-home .gz-weather-precip {font-size:14px!important;line-height:1.05;font-weight:750;white-space:nowrap;}
+.gz-home .gz-weather-desc {font-size:11.5px!important;line-height:1.1;font-weight:600;white-space:nowrap;}
+.gz-home .gz-weather-extra {font-size:10.5px!important;line-height:1.08;color:#222;white-space:nowrap;}
 .gz-home .gz-rows {width:100%;table-layout:fixed;}
 .gz-home .gz-rows th {padding-top:3px!important;padding-bottom:3px!important;}
 .gz-home .gz-rows td {padding-top:1px!important;padding-bottom:1px!important;}
@@ -112,7 +154,7 @@
   <div class="flex flex--row flex--between flex--center-y w--full gz-mast">
     <div class="flex flex--col gap--xsmall">
       <span class="title title--large lg:title--xxlarge w--full text--left gz-title">Alvey Command Center</span>
-      <span class="label w--full text--left">Noblesville, Indiana{% if weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% endif %}</span>
+      <span class="label w--full text--left gz-weather-mast">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}</span>
     </div>
     <span class="label label--large gz-date">{{ local_now | date: '%A, %B %-d' }}</span>
   </div>
@@ -149,7 +191,7 @@
           {% if person == "stu" %}{% assign source = cache.stu %}{% assign person_name = "Stuart" %}{% else %}{% assign source = cache.ali %}{% assign person_name = "Ali" %}{% endif %}
           <div class="gz-health-row" data-health-person="{{ person }}" data-step-count="{{ source.count | escape }}" data-step-date="{{ source.date | escape }}" data-step-at="{{ source.source_at | escape }}" data-step-kind="{{ source.source_time_kind | escape }}">
             <div class="gz-health-oura-group"><div class="gz-health-person">{{ person_name }}</div><div class="gz-health-note" data-oura-note>Oura —</div></div>
-            <div class="gz-health-value" data-health-split>—</div>
+            <div class="gz-health-step-cell"><div class="gz-health-value" data-health-split>—</div><div class="gz-health-note" data-health-split-note></div></div>
             <div class="gz-health-value" data-readiness>—</div>
             <div class="gz-health-value" data-sleep>—</div>
             <div class="gz-health-step-cell"><div class="gz-health-step" data-steps>—</div><div class="gz-health-note" data-step-note>—</div></div>
@@ -167,8 +209,7 @@
         <th class="w--24"><span class="label label--gray">DAY</span></th>
         <th><span class="label label--gray">FAMILY</span></th>
         <th class="w--64"><span class="label label--gray">GAMES</span></th>
-        <th class="w--36"><span class="label label--gray">WEATHER</span></th>
-        <th class="w--16"><span class="label label--gray">PRECIP.</span></th>
+        <th class="w--52"><span class="label label--gray">WEATHER · PRECIP.</span></th>
       </tr>
     </thead>
     <tbody>
@@ -269,27 +310,24 @@
             {% if weather_index != nil %}
               {% assign code = weather.daily.weather_code[weather_index] %}
               {% capture condition %}{% case code %}{% when 0 %}Sunny{% when 1 %}Mostly sunny{% when 2 %}Partly cloudy{% when 3 %}Overcast{% when 45, 48 %}Fog{% when 51, 53, 55 %}Drizzle{% when 56, 57 %}Freezing drizzle{% when 61 %}Light rain{% when 63 %}Rain{% when 65 %}Heavy rain{% when 66, 67 %}Freezing rain{% when 71 %}Light snow{% when 73 %}Snow{% when 75 %}Heavy snow{% when 77 %}Snow grains{% when 80, 81, 82 %}Rain showers{% when 85, 86 %}Snow showers{% when 95 %}Thunderstorms{% when 96, 99 %}Storms / hail{% else %}Unavailable{% endcase %}{% endcapture %}
-              <div class="flex flex--row gap--small w--full">
+              {% assign chance = weather.daily.precipitation_probability_max[weather_index] %}
+              {% assign amount = weather.daily.precipitation_sum[weather_index] %}
+              <div class="gz-weather-day">
                 {% render "weather_icon", code: code, description: condition %}
-                <div class="flex flex--col gap--xsmall">
-                  <span class="title title--small w--full text--left">H {% if weather.daily.temperature_2m_max[weather_index] != nil %}{{ weather.daily.temperature_2m_max[weather_index] | round }}°{% else %}—{% endif %}</span>
-                  <span class="label label--gray w--full text--left">L {% if weather.daily.temperature_2m_min[weather_index] != nil %}{{ weather.daily.temperature_2m_min[weather_index] | round }}°{% else %}—{% endif %}</span>
+                <div class="gz-weather-copy">
+                  <div class="gz-weather-top">
+                    <span class="gz-weather-temps">H {% if weather.daily.temperature_2m_max[weather_index] != nil %}{{ weather.daily.temperature_2m_max[weather_index] | round }}°{% else %}—{% endif %} / L {% if weather.daily.temperature_2m_min[weather_index] != nil %}{{ weather.daily.temperature_2m_min[weather_index] | round }}°{% else %}—{% endif %}</span>
+                    <span class="gz-weather-precip">{% if chance != nil %}{{ chance | round }}%{% else %}—{% endif %}</span>
+                  </div>
+                  <div class="gz-weather-desc">{{ condition | strip }}{% if use_detailed and amount != nil and amount >= 0.01 %} · {{ amount | round: 2 }}" water{% endif %}</div>
+                  {% if offset == 0 and use_detailed %}
+                    <div class="gz-weather-extra">{% if wet_hour != nil %}Next ≥40%: {% assign wet_day = wet_hour | slice: 0,10 %}{% if wet_day != today %}tomorrow {% endif %}{{ wet_hour | date: '%-I %p' }}{% elsif known_hours == 24 %}&lt;40% next 24h{% else %}Precip timing unavailable{% endif %}</div>
+                    {% if weather.daily.sunrise[weather_index] != nil and weather.daily.sunset[weather_index] != nil %}<div class="gz-weather-extra">Sun {{ weather.daily.sunrise[weather_index] | date: '%-I:%M %p' }}–{{ weather.daily.sunset[weather_index] | date: '%-I:%M %p' }}</div>{% endif %}
+                  {% endif %}
                 </div>
               </div>
             {% else %}
               <span class="label label--gray">Unavailable</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if weather_index != nil %}
-              {% assign chance = weather.daily.precipitation_probability_max[weather_index] %}
-              {% if chance != nil %}
-                <span class="title title--small">{{ chance | round }}%</span>
-              {% else %}
-                <span class="label label--gray">—</span>
-              {% endif %}
-            {% else %}
-              <span class="label label--gray">—</span>
             {% endif %}
           </td>
         </tr>

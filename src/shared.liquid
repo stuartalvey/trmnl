@@ -104,8 +104,11 @@
     return { stuart: stuartPercent, ali: 100 - stuartPercent };
   }
   function balanceSplit(stuart,ali,today) {
-    if(!stuart || !ali || stuart.old || ali.old || stuart.day!==today || ali.day!==today)return null;
-    return calculate(stuart.readiness,ali.readiness);
+    if(!stuart || !ali)return null;
+    // Split reflects the exact scores displayed, even a dated stale score; explicitly label its freshness.
+    const balance=calculate(stuart.readiness,ali.readiness);
+    if(!balance)return null;
+    return {...balance,stale:!!(stuart.old||ali.old||stuart.day!==today||ali.day!==today)};
   }
   function render() {
     const card=document.querySelector("[data-health-card]");if(!card)return;
@@ -127,7 +130,9 @@
     const balance=balanceSplit(personStates.stu?.oura,personStates.ali?.oura,today);
     for(const person of ["stu","ali"]){
       const el=personStates[person]?.row?.querySelector("[data-health-split]");
-      if(el){el.textContent=balance?String(balance[person==="stu"?"stuart":"ali"])+"%":dash;el.setAttribute("data-health-old",String(!balance));}
+      if(el){el.textContent=balance?String(balance[person==="stu"?"stuart":"ali"])+"%":dash;el.setAttribute("data-health-old",String(!balance||balance.stale));}
+      const note=personStates[person]?.row?.querySelector("[data-health-split-note]");
+      if(note){note.textContent=balance?.stale?"stale":"";note.setAttribute("data-health-old",String(!!balance?.stale));}
     }
   }
   root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score,calculate,balanceSplit};
