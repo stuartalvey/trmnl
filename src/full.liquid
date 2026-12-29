@@ -1,5 +1,5 @@
 {% comment %}
-  Alvey Command Center: calendar and daily Noblesville forecasts joined by local date.
+  The Alvey Times: calendar and daily Noblesville forecasts joined by local date.
   Weather: Open-Meteo (CC BY 4.0). Event and forecast values remain in TRMNL.
   WMO weather interpretation codes: https://open-meteo.com/en/docs
 {% endcomment %}
@@ -366,11 +366,17 @@
 .gz-home .gz-health-extra small:empty {display:none;}
 .gz-home.fit-compact .gz-health-extra {padding-bottom:3px;gap:3px 6px;}
 </style>
+<style>
+/* Newspaper masthead: same footprint, stronger identity. */
+.gz-home .gz-title {font-size:35px!important;line-height:1.02!important;letter-spacing:-.45px!important;}
+.gz-home .lab-date {display:flex;align-items:baseline;gap:9px;white-space:nowrap;font-size:13.5px;}
+.gz-home .lab-edition {font-size:10px;letter-spacing:.8px;font-weight:750;color:#444;padding-right:9px;border-right:1px solid #aaa;}
+</style>
 <div class="layout layout--col layout--top gap--small gz gz-home">
   {% assign today_index = nil %}
   {% for forecast_day in weather.daily.time %}{% if forecast_day == today %}{% assign today_index = forloop.index0 %}{% break %}{% endif %}{% endfor %}
   <div class="gz-mast w--full">
-    <div class="lab-title-row"><span class="gz-title">Alvey Command Center</span><span class="lab-date">{{ local_now | date: '%A, %B %-d' }}</span></div>
+    <div class="lab-title-row"><span class="gz-title">The Alvey Times</span><span class="lab-date"><small class="lab-edition">DAILY EDITION</small> {{ local_now | date: '%A, %B %-d, %Y' }}</span></div>
     <div class="lab-weather-bar">
       <div class="lab-weather-main">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}{% if use_detailed and weather_current_fresh %} · {% if wet_hour != nil %}Next precip ≥40% {% assign wet_day = wet_hour | slice: 0,10 %}{% if wet_day != today %}{{ wet_hour | date: '%a' }} {% endif %}{{ wet_hour | date: '%-I %p' }}{% elsif known_hours == 24 %}Precip &lt;40% next 24h{% else %}Precip timing —{% endif %}{% else %} · Precip timing unavailable{% endif %}</div>
       <div class="lab-weather-more">{% if use_detailed and weather_current_fresh %}
@@ -401,7 +407,7 @@
          data-hi-readiness="{{ hi.series.readiness.values | last | escape }}" data-hi-readiness-date="{{ hi.series.readiness.dates | last | escape }}"
          data-hi-sleep="{{ hi.series.sleep_score.values | last | escape }}" data-hi-sleep-date="{{ hi.series.sleep_score.dates | last | escape }}"
          data-hi-as-of="{{ hi.as_of | escape }}">
-      <div class="lab-hero-head"><span class="lab-hero-title">Health Snapshot</span><span class="lab-hero-source">Oura · Apple steps · Protein Social</span></div>
+      <div class="lab-hero-head"><span class="lab-hero-title">Wellness</span><span class="lab-hero-source">Oura · Apple steps · Protein Social</span></div>
       <div class="gz-health-grid">
         <div></div><div class="gz-health-col">Balance</div><div class="gz-health-col">Readiness</div><div class="gz-health-col">Sleep</div><div class="gz-health-col">Steps</div>
         {% assign health_people = "stu,ali" | split: "," %}
@@ -433,7 +439,7 @@
   <table class="table table--base gz-rows"><colgroup><col style="width:9%"><col style="width:41%"><col style="width:23%"><col style="width:16%"><col style="width:11%"></colgroup>
     <thead>
       <tr>
-        <th><span class="label label--gray">DAY</span></th><th><span class="label label--gray">FAMILY</span></th><th><span class="label label--gray">GAMES</span></th><th><span class="label label--gray">WEATHER</span></th><th><span class="label label--gray">PRECIP. PEAK</span></th>
+        <th><span class="label label--gray">DAY</span></th><th><span class="label label--gray">FAMILY AGENDA</span></th><th><span class="label label--gray">GAMES</span></th><th><span class="label label--gray">WEATHER</span></th><th><span class="label label--gray">PRECIP. PEAK</span></th>
       </tr>
     </thead>
     <tbody>
@@ -590,7 +596,7 @@
   {% assign market_data = private_plugin_537634.merge_variables %}
   {% assign sports_fetched = detail_sport.updated_at | date: '%s' | plus: 0 %}{% assign sports_age = now_ts | minus: sports_fetched %}
   <section class="lab-band lab-sports">
-    <div class="lab-band-head"><span class="lab-kicker">Our teams</span><span class="lab-source">{% if detail_sport.updated_at != blank %}ESPN · {{ sports_fetched | plus: trmnl.user.utc_offset | date: '%b %-d %-I:%M %p' }}{% if sports_age > 7200 or sports_age < -300 or detail_sport.status != 'ok' %} · Stale / partial{% endif %}{% else %}ESPN · unavailable{% endif %}</span></div>
+    <div class="lab-band-head"><span class="lab-kicker">Sports</span><span class="lab-source">{% if detail_sport.updated_at != blank %}ESPN · {{ sports_fetched | plus: trmnl.user.utc_offset | date: '%b %-d %-I:%M %p' }}{% if sports_age > 7200 or sports_age < -300 or detail_sport.status != 'ok' %} · Stale / partial{% endif %}{% else %}ESPN · unavailable{% endif %}</span></div>
     <div class="lab-teams">
     {% for team in detail_sport.teams limit:5 %}
       <div class="lab-team">
@@ -619,7 +625,7 @@
   <section class="lab-band lab-economy">
     <div class="lab-econ-head">
       <div><span class="lab-kicker">Markets</span><span class="lab-source"> · Price return, equities delayed</span></div>
-      <div><span class="lab-kicker">Real estate</span><span class="lab-source"> · Hamilton Co. {% if market_data.housing.report.sold.period != blank %}{{ market_data.housing.report.sold.period | replace: "November","Nov" | replace: "December","Dec" | replace: "January","Jan" | escape }}{% endif %} · Mortgage: US</span></div>
+      <div><span class="lab-kicker">Real Estate</span><span class="lab-source"> · Hamilton Co. {% if market_data.housing.report.sold.period != blank %}{{ market_data.housing.report.sold.period | replace: "November","Nov" | replace: "December","Dec" | replace: "January","Jan" | escape }}{% endif %} · Mortgage: US</span></div>
     </div>
     <div class="lab-econ-grid">
     {% assign returns = private_plugin_593797.merge_variables %}
