@@ -359,7 +359,8 @@
 .gz-home .gz-health-inline-note {font-size:10px!important;font-weight:600;line-height:1.02;color:#444;white-space:nowrap;}
 .gz-home .gz-health-inline-note[data-health-old="true"] {font-weight:750;color:#111;}
 .gz-home .gz-health-inline-note:empty {display:none;}
-.gz-home .gz-health-extra {grid-column:2 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;font-size:11px;font-weight:650;line-height:1.2;color:#333;min-width:0;padding:2px 0 5px;border-bottom:1px solid #ddd;}
+.gz-home .gz-health-extra {grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 6px;font-size:11px;font-weight:650;line-height:1.2;color:#333;min-width:0;padding:5px 0 2px;border-top:1px solid #ccc;}
+.gz-home .gz-health-extra-label {font-weight:750;}
 .gz-home .gz-health-extra>span {white-space:nowrap;display:inline-flex;align-items:baseline;gap:3px;}
 .gz-home .gz-health-extra b {font-size:12px;font-weight:750;}
 .gz-home .gz-health-extra small {font-size:9.5px;font-weight:600;}
@@ -420,15 +421,14 @@
             <div class="gz-health-cell"><span class="gz-health-value" data-sleep>—</span><small class="gz-health-inline-note" data-sleep-note></small></div>
             <div class="gz-health-cell"><span class="gz-health-step" data-steps>—</span><small class="gz-health-inline-note" data-step-note></small></div>
           </div>
-          {% if person == "stu" %}
+        {% endfor %}
           <div class="gz-health-extra" data-stu-extra>
+            <span class="gz-health-extra-label">Stu Detail:</span>
             <span>HRV <b data-extra-hrv>—</b><small data-extra-hrv-note></small></span>
             <span>Sleep HR <b data-extra-hr>—</b><small data-extra-hr-note></small></span>
             <span>Sleep time <b data-extra-duration>—</b><small data-extra-duration-note></small></span>
             <span>Lift <b data-extra-lift>—</b><small data-extra-lift-note>/wk</small></span>
           </div>
-          {% endif %}
-        {% endfor %}
       </div>
       <template data-stu-health-series>{"as_of":{{ hi.as_of | json | escape }},"hrv":{{ hi.series.hrv | json | escape }},"heart_rate":{{ hi.series.heart_rate | json | escape }},"sleep_hours":{{ hi.series.sleep_hours | json | escape }},"training":{{ hi.series.training | json | escape }}}</template>
       <template data-health-source="stu">{{ oura_536089.markup_full | escape }}</template>
@@ -439,7 +439,7 @@
   <table class="table table--base gz-rows"><colgroup><col style="width:9%"><col style="width:41%"><col style="width:23%"><col style="width:16%"><col style="width:11%"></colgroup>
     <thead>
       <tr>
-        <th><span class="label label--gray">DAY</span></th><th><span class="label label--gray">FAMILY AGENDA</span></th><th><span class="label label--gray">GAMES</span></th><th><span class="label label--gray">WEATHER</span></th><th><span class="label label--gray">PRECIP. PEAK</span></th>
+        <th><span class="label label--gray">DAY</span></th><th><span class="label label--gray">SCHEDULE</span></th><th><span class="label label--gray">GAMES</span></th><th><span class="label label--gray">WEATHER</span></th><th><span class="label label--gray">PRECIP. PEAK</span></th>
       </tr>
     </thead>
     <tbody>
