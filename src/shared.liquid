@@ -34,7 +34,7 @@
 (function(root) {
   "use strict";
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const MAX_OURA_AGE = 360, MAX_STEP_AGE = 120;
+  const MAX_STEP_AGE = 120;
   const dash = "—";
   const localClock = ms => {
     const t = new Date(ms), h = t.getUTCHours();
@@ -74,9 +74,9 @@
     if (updated>localNow+300000 && month===11 && new Date(localNow).getUTCMonth()===0) updated=Date.UTC(y-1,month,day,hour,minute);
     const u=new Date(updated), recorded=localDay(updated);
     if(u.getUTCMonth()!==month||u.getUTCDate()!==day||!validDay(recorded)||updated>localNow+300000)return {...missing,note:"Oura undated"};
-    const current=recorded===today, old=!current||(localNow-updated)/60000>MAX_OURA_AGE;
-    // Only current-day native score syncs may be called fresh; retain older values with explicit old/date marker.
-    return {readiness,sleep,day:recorded,note:current?(old?localClock(updated)+" stale":"Oura "+localClock(updated)):shortDate(recorded)+" stale",old};
+    const current=recorded===today, old=!current;
+    // Readiness and sleep are daily observations, not live telemetry. A same-day score does not become stale by elapsed hours.
+    return {readiness,sleep,day:recorded,note:current?"":shortDate(recorded)+" stale",old};
   }
   function stuOura(native,hi,today) {
     const r=score(hi.hiReadiness), s=score(hi.hiSleep);
@@ -108,7 +108,36 @@
     // Split reflects the exact scores displayed, even a dated stale score; explicitly label its freshness.
     const balance=calculate(stuart.readiness,ali.readiness);
     if(!balance)return null;
-    return {...balance,stale:!!(stuart.old||ali.old||stuart.day!==today||ali.day!==today)};
+    return {...balance,stale:!!(stuart.day!==today||ali.day!==today)};
+  }
+  // Dated daily metrics; prior seven calendar days are baseline (today excluded).
+  function metric(series,today,min,max){
+    if(!series||!Array.isArray(series.dates)||!Array.isArray(series.values)||series.dates.length!==series.values.length)return null;
+    const dates=series.dates,values=series.values,rows=new Map();
+    for(let i=0;i<dates.length;i++){const v=values[i],d=dates[i];if(validDay(d)&&d<=today&&typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max)rows.set(d,v);}
+    const keys=[...rows.keys()].sort(),day=keys.at(-1);if(!day)return null;
+    const value=rows.get(day),ts=Date.parse(day+"T00:00:00Z"),prev=[];
+    for(let i=1;i<=7;i++){let d=localDay(ts-i*86400000);if(rows.has(d))prev.push(rows.get(d));}
+    return {day,value,baseline:prev.length>=3?prev.reduce((a,b)=>a+b,0)/prev.length:null,n:prev.length};
+  }
+  function renderExtras(card,today){
+    const x=card.querySelector('template[data-stu-health-series]'),wrap=card.querySelector('[data-stu-extra]');if(!x||!wrap)return;
+    let data;try{data=JSON.parse(x.content.textContent)}catch(_){return;}
+    const set=(k,v,n)=>{const a=wrap.querySelector('[data-extra-'+k+']'),b=wrap.querySelector('[data-extra-'+k+'-note]');if(a)a.textContent=v;if(b)b.textContent=n||"";};
+    function read(k,series,min,max,fmt,delta){
+      const z=metric(series,today,min,max);if(!z){set(k,"—","");return;}
+      const old=z.day!==today;let note=old?shortDate(z.day):"";
+      if(!old&&delta&&z.baseline!==null){let change=Math.round(z.value-z.baseline);note=(change>0?"+":"")+change+" vs "+(z.n===7?"7d":z.n+"/7");}
+      set(k,fmt(z.value),note);
+    }
+    read("hrv",data.hrv,1,500,v=>Math.round(v)+"ms",true);
+    read("hr",data.heart_rate,20,200,v=>Math.round(v)+"bpm",true);
+    read("duration",data.sleep_hours,0,24,v=>{const m=Math.round(v*60);return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m";},false);
+    const date=new Date(today+"T00:00:00Z"),week=localDay(date.getTime()-((date.getUTCDay()+6)%7)*86400000);
+    const training=data.training;let value=null;
+    if(training&&Array.isArray(training.dates)&&Array.isArray(training.values)&&training.dates.length===training.values.length){const i=training.dates.indexOf(week),v=training.values[i];if(Number.isInteger(v)&&v>=0&&v<=7)value=v;}
+    // A past week never appears as this week's count. An older same-week feed carries its as-of date.
+    if(value!==null&&validDay(data.as_of)&&data.as_of>=week&&data.as_of<=today)set("lift",value+"/3",data.as_of===today?"wk":shortDate(data.as_of));else set("lift","—","wk");
   }
   function render() {
     const card=document.querySelector("[data-health-card]");if(!card)return;
@@ -123,10 +152,13 @@
       function set(selector,value,old){const e=row.querySelector(selector);if(e){e.textContent=value;e.setAttribute("data-health-old",String(!!old));}}
       set("[data-readiness]",oura.readiness===null?dash:String(oura.readiness),oura.old);
       set("[data-sleep]",oura.sleep===null?dash:String(oura.sleep),oura.old);
+      set("[data-readiness-note]",oura.readiness!==null&&oura.day!==today?(oura.day?shortDate(oura.day):"old"):"",oura.old);
+      set("[data-sleep-note]",oura.sleep!==null&&oura.day!==today?(oura.day?shortDate(oura.day):"old"):"",oura.old);
       set("[data-oura-note]",oura.note,oura.old);
       set("[data-steps]",steps.count===null?dash:steps.count.toLocaleString("en-US"),steps.old);
-      set("[data-step-note]",steps.note,steps.old);
+      set("[data-step-note]",steps.count===null?"":steps.note,steps.old);
     }
+    renderExtras(card,today);
     const balance=balanceSplit(personStates.stu?.oura,personStates.ali?.oura,today);
     for(const person of ["stu","ali"]){
       const el=personStates[person]?.row?.querySelector("[data-health-split]");
@@ -135,7 +167,7 @@
       if(note){note.textContent=balance?.stale?"stale":"";note.setAttribute("data-health-old",String(!!balance?.stale));}
     }
   }
-  root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score,calculate,balanceSplit};
+  root.AlveyHealthSnapshot={nativeOura,stuOura,stepSnapshot,localDay,score,calculate,balanceSplit,metric};
   if(typeof document!=="undefined"){
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
   }

@@ -349,6 +349,23 @@
 .gz-home.fit-extreme .gz-weather-temps {font-size:13px!important;}
 .gz-home.fit-extreme .gz-weather-desc,.gz-home.fit-extreme .lab-precip-window {font-size:10.5px!important;}
 </style>
+<style>
+/* Compact shared score row and Stu-only subscript metrics */
+.gz-home .gz-health-grid {grid-template-columns:minmax(35px,.46fr) minmax(64px,.8fr) minmax(76px,1.05fr) minmax(63px,.92fr) minmax(120px,1.52fr);row-gap:5px;column-gap:4px;align-items:center;}
+.gz-home .gz-health-person {font-size:16px!important;line-height:1.05;}
+.gz-home .gz-health-col {font-size:11px!important;}
+.gz-home .gz-health-cell {min-width:0;display:flex;align-items:baseline;justify-content:center;gap:3px;flex-wrap:wrap;line-height:1;}
+.gz-home .gz-health-cell .gz-health-value,.gz-home .gz-health-cell .gz-health-step {font-size:23px!important;line-height:1.05;}
+.gz-home .gz-health-inline-note {font-size:10px!important;font-weight:600;line-height:1.02;color:#444;white-space:nowrap;}
+.gz-home .gz-health-inline-note[data-health-old="true"] {font-weight:750;color:#111;}
+.gz-home .gz-health-inline-note:empty {display:none;}
+.gz-home .gz-health-extra {grid-column:2 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;font-size:11px;font-weight:650;line-height:1.2;color:#333;min-width:0;padding:2px 0 5px;border-bottom:1px solid #ddd;}
+.gz-home .gz-health-extra>span {white-space:nowrap;display:inline-flex;align-items:baseline;gap:3px;}
+.gz-home .gz-health-extra b {font-size:12px;font-weight:750;}
+.gz-home .gz-health-extra small {font-size:9.5px;font-weight:600;}
+.gz-home .gz-health-extra small:empty {display:none;}
+.gz-home.fit-compact .gz-health-extra {padding-bottom:3px;gap:3px 6px;}
+</style>
 <div class="layout layout--col layout--top gap--small gz gz-home">
   {% assign today_index = nil %}
   {% for forecast_day in weather.daily.time %}{% if forecast_day == today %}{% assign today_index = forloop.index0 %}{% break %}{% endif %}{% endfor %}
@@ -384,21 +401,30 @@
          data-hi-readiness="{{ hi.series.readiness.values | last | escape }}" data-hi-readiness-date="{{ hi.series.readiness.dates | last | escape }}"
          data-hi-sleep="{{ hi.series.sleep_score.values | last | escape }}" data-hi-sleep-date="{{ hi.series.sleep_score.dates | last | escape }}"
          data-hi-as-of="{{ hi.as_of | escape }}">
-      <div class="lab-hero-head"><span class="lab-hero-title">Health Snapshot</span><span class="lab-hero-source">Oura · Apple steps</span></div>
+      <div class="lab-hero-head"><span class="lab-hero-title">Health Snapshot</span><span class="lab-hero-source">Oura · Apple steps · Protein Social</span></div>
       <div class="gz-health-grid">
         <div></div><div class="gz-health-col">Balance</div><div class="gz-health-col">Readiness</div><div class="gz-health-col">Sleep</div><div class="gz-health-col">Steps</div>
         {% assign health_people = "stu,ali" | split: "," %}
         {% for person in health_people %}
-          {% if person == "stu" %}{% assign source = cache.stu %}{% assign person_name = "Stuart" %}{% else %}{% assign source = cache.ali %}{% assign person_name = "Ali" %}{% endif %}
+          {% if person == "stu" %}{% assign source = cache.stu %}{% assign person_name = "Stu" %}{% else %}{% assign source = cache.ali %}{% assign person_name = "Ali" %}{% endif %}
           <div class="gz-health-row" data-health-person="{{ person }}" data-step-count="{{ source.count | escape }}" data-step-date="{{ source.date | escape }}" data-step-at="{{ source.source_at | escape }}" data-step-kind="{{ source.source_time_kind | escape }}">
-            <div class="gz-health-oura-group"><div class="gz-health-person">{{ person_name }}</div><div class="gz-health-note" data-oura-note>Oura —</div></div>
-            <div class="gz-health-step-cell"><div class="gz-health-value" data-health-split>—</div><div class="gz-health-note" data-health-split-note></div></div>
-            <div class="gz-health-value" data-readiness>—</div>
-            <div class="gz-health-value" data-sleep>—</div>
-            <div class="gz-health-step-cell"><div class="gz-health-step" data-steps>—</div><div class="gz-health-note" data-step-note>—</div></div>
+            <div class="gz-health-person">{{ person_name }}</div>
+            <div class="gz-health-cell"><span class="gz-health-value" data-health-split>—</span><small class="gz-health-inline-note" data-health-split-note></small></div>
+            <div class="gz-health-cell"><span class="gz-health-value" data-readiness>—</span><small class="gz-health-inline-note" data-readiness-note></small></div>
+            <div class="gz-health-cell"><span class="gz-health-value" data-sleep>—</span><small class="gz-health-inline-note" data-sleep-note></small></div>
+            <div class="gz-health-cell"><span class="gz-health-step" data-steps>—</span><small class="gz-health-inline-note" data-step-note></small></div>
           </div>
+          {% if person == "stu" %}
+          <div class="gz-health-extra" data-stu-extra>
+            <span>HRV <b data-extra-hrv>—</b><small data-extra-hrv-note></small></span>
+            <span>Sleep HR <b data-extra-hr>—</b><small data-extra-hr-note></small></span>
+            <span>Sleep time <b data-extra-duration>—</b><small data-extra-duration-note></small></span>
+            <span>Lift <b data-extra-lift>—</b><small data-extra-lift-note>/wk</small></span>
+          </div>
+          {% endif %}
         {% endfor %}
       </div>
+      <template data-stu-health-series>{"as_of":{{ hi.as_of | json | escape }},"hrv":{{ hi.series.hrv | json | escape }},"heart_rate":{{ hi.series.heart_rate | json | escape }},"sleep_hours":{{ hi.series.sleep_hours | json | escape }},"training":{{ hi.series.training | json | escape }}}</template>
       <template data-health-source="stu">{{ oura_536089.markup_full | escape }}</template>
       <template data-health-source="ali">{{ oura_536097.markup_full | escape }}</template>
     </div>
