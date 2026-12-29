@@ -150,22 +150,190 @@
 .gz-home .gz-rows td:nth-child(3) .label--small {font-size:11px!important;line-height:1.08!important;}
 
 </style>
+<style>
+.gz-home {gap:5px!important; height:100%; min-height:0;}
+.gz-home .gz-title {font-size:32px!important;line-height:1.02!important;}
+.gz-home .gz-mast {display:flex!important; flex-direction:column!important; align-items:stretch!important;gap:3px!important;padding-bottom:5px!important;}
+.gz-home .lab-title-row {display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;}
+.gz-home .lab-date {font-size:14px;font-weight:700;white-space:nowrap;}
+.gz-home .lab-weather-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:1.15;}
+.gz-home .lab-weather-main {font-weight:700;min-width:0;}
+.gz-home .lab-weather-more {font-size:12.5px;text-align:right;white-space:nowrap;font-weight:600;}
+.gz-home .gz-home-hero .gz-panel {padding-top:4px!important;padding-bottom:4px!important;}
+.gz-home .gz-home-hero {grid-template-columns:repeat(12,minmax(0,1fr));}
+.gz-home .gz-home-verse {grid-column:span 7;}
+.gz-home .gz-health {grid-column:span 5;}
+.gz-home .gz-verse-copy {font-size:15px;line-height:1.18;}
+.gz-home .gz-health-grid {row-gap:2px;column-gap:4px;}
+.gz-home .gz-health-value,.gz-home .gz-health-step {font-size:22px!important;}
+.gz-home .gz-health-note {font-size:10.5px!important;}
+.gz-home .gz-rows {width:100%; table-layout:fixed; flex:1 1 auto; min-height:0;}
+.gz-home .gz-rows thead .label {font-size:11.5px!important;letter-spacing:.55px!important;}
+.gz-home .gz-rows td {padding:4px 5px!important;vertical-align:middle!important;}
+.gz-home .gz-rows th {padding:3px 5px!important;}
+.gz-home .gz-rows td:first-child,.gz-home .gz-rows th:first-child {padding-left:0!important;}
+.gz-home .gz-rows td:last-child,.gz-home .gz-rows th:last-child {padding-right:0!important;}
+.gz-home .gz-agenda-list {gap:3px!important;}
+.gz-home .gz-agenda-item {align-items:center; gap:5px;}
+.gz-home .gz-agenda-icon {width:15px!important;height:15px!important;flex:0 0 15px;margin:0;}
+.gz-home .gz-agenda-copy {flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px;}
+.gz-home .gz-agenda-title {font-size:13.5px;line-height:1.14;flex:1 1 auto;}
+.gz-home .gz-agenda-when {font-size:11.5px;white-space:nowrap;flex:0 0 auto;color:#333;}
+.gz-home .lab-none {font-size:12px;color:#777;}
+.gz-home .lab-game {display:flex;gap:5px;align-items:center;min-width:0;}
+.gz-home .lab-game img {width:17px;height:17px;object-fit:contain;flex:0 0 auto;}
+.gz-home .lab-game-copy {display:flex;flex:1;min-width:0;align-items:baseline;justify-content:space-between;gap:4px;}
+.gz-home .lab-game-name {font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.gz-home .lab-game-time {font-size:11px;white-space:nowrap;font-weight:500;color:#333;}
+.gz-home .gz-weather-day {gap:5px;align-items:center;}
+.gz-home .gz-weather-day > svg {width:29px!important;height:29px!important;flex:0 0 29px;}
+.gz-home .gz-weather-temps {font-size:15px!important;}
+.gz-home .gz-weather-desc {font-size:11.5px!important;line-height:1.15;white-space:normal;}
+.gz-home .lab-precip {font-size:15px;font-weight:750;line-height:1.05;}
+.gz-home .lab-precip-window {font-size:11.5px;font-weight:600;line-height:1.2;}
+.gz-home .lab-band {flex:0 0 auto;border-top:1px solid #333;padding-top:5px;width:100%;}
+.gz-home .lab-band-head {display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:5px;}
+.gz-home .lab-kicker {font-size:11.5px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;}
+.gz-home .lab-source {font-size:10.5px;font-weight:500;color:#444;}
+.gz-home .lab-teams {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;}
+.gz-home .lab-team {min-width:0;padding:1px 8px;border-right:1px solid #ccc;}
+.gz-home .lab-team:first-child {padding-left:0;}
+.gz-home .lab-team:last-child {padding-right:0;border-right:0;}
+.gz-home .lab-team-top {display:flex;align-items:center;gap:5px;min-width:0;}
+.gz-home .lab-team-top img {width:21px;height:21px;object-fit:contain;flex:0 0 auto;}
+.gz-home .lab-team-name {font-size:14px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.gz-home .lab-record {font-size:13px;font-weight:750;white-space:nowrap;}
+.gz-home .lab-standing {font-size:12px;line-height:1.18;font-weight:650;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gz-home .lab-team-last {font-size:11px;color:#333;line-height:1.15;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gz-home .lab-market-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;}
+.gz-home .lab-market {display:flex;align-items:baseline;gap:8px;min-width:0;padding:1px 12px;border-right:1px solid #ccc;white-space:nowrap;}
+.gz-home .lab-market:first-child {padding-left:0;}
+.gz-home .lab-market:last-child {padding-right:0;border:0;}
+.gz-home .lab-market-name {font-size:13px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;}
+.gz-home .lab-market-price {font-size:18px;font-weight:750;}
+.gz-home .lab-market-change {font-size:13px;font-weight:700;white-space:nowrap;}
+.gz-home .lab-market-dated {font-size:10px;font-weight:600;}
+</style>
+<style>
+.gz-home {gap:4px!important;}
+.gz-home .gz-rows {flex:0 0 auto!important;height:auto!important;max-height:none!important;}
+.gz-home .gz-rows td {padding-top:2px!important;padding-bottom:2px!important;}
+.gz-home .gz-rows td:first-child .flex {gap:1px!important;align-items:flex-start!important;}
+.gz-home .gz-rows td:first-child .label {font-size:11.5px!important;line-height:1.05!important;}
+.gz-home .gz-rows td:first-child .gz-subsection {font-size:14px!important;line-height:1.05!important;}
+.gz-home .gz-rows td:nth-child(2)>.flex,.gz-home .gz-rows td:nth-child(3)>.flex {align-items:stretch!important;justify-content:flex-start!important;}
+.gz-home .lab-game {width:100%;justify-content:flex-start;}
+.gz-home .gz-agenda-list {gap:2px!important;}
+.gz-home .gz-weather-day>svg {width:26px!important;height:26px!important;flex-basis:26px;}
+.gz-home .lab-band {padding-top:4px;}
+.gz-home .lab-band-head {margin-bottom:2px;}
+.gz-home .lab-market-row {grid-template-columns:repeat(3,minmax(0,1fr));}
+.gz-home .lab-market-price {font-size:17px;}
+</style>
+<style>
+.gz-home .lab-econ-head {display:grid;grid-template-columns:1fr 1fr;align-items:baseline;gap:8px;margin-bottom:3px;}
+.gz-home .lab-econ-head>div {white-space:nowrap;overflow:hidden;}
+.gz-home .lab-econ-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;}
+.gz-home .lab-econ-card {padding:0 8px;border-right:1px solid #ddd;min-width:0;}
+.gz-home .lab-econ-card:first-child {padding-left:0;}
+.gz-home .lab-econ-card:last-child {border-right:0;padding-right:0;}
+.gz-home .lab-econ-divider {border-left:1px solid #444;}
+.gz-home .lab-econ-label {white-space:nowrap;font-size:11.5px;font-weight:750;line-height:1.15;overflow:hidden;text-overflow:ellipsis;}
+.gz-home .lab-econ-dated {font-size:10px;font-weight:500;}
+.gz-home .lab-econ-numbers {display:flex;align-items:baseline;justify-content:space-between;gap:4px;white-space:nowrap;margin-top:2px;}
+.gz-home .lab-econ-value {font-size:17px;font-weight:750;line-height:1.06;}
+.gz-home .lab-econ-delta {font-size:11px;font-weight:750;}
+.gz-home .lab-econ-sub {font-size:10.5px;line-height:1.1;margin-top:2px;font-weight:700;white-space:nowrap;}
+.gz-home .lab-economy {padding-top:3px;}
+.gz-home .gz-home-hero .gz-panel {padding-top:2px!important;padding-bottom:2px!important;}
+</style>
+<style>
+.gz-home .gz-rows tbody tr {height:31px!important;min-height:0!important;}
+.gz-home .gz-rows tbody td {height:auto!important;min-height:0!important;padding-top:1px!important;padding-bottom:1px!important;}
+.gz-home .gz-rows th {height:21px!important;min-height:0!important;}
+.gz-home .gz-rows td:first-child>div {gap:0!important;}
+.gz-home .gz-rows td:first-child .gz-subsection {font-size:13.5px!important;}
+.gz-home .gz-rows td:first-child .label {font-size:10.5px!important;}
+.gz-home .gz-home-hero {min-height:0!important;flex:0 0 auto!important;}
+.gz-home .lab-precip-window {font-size:11px;line-height:1.05;}
+.gz-home .lab-team {padding-top:0;padding-bottom:0;}
+.gz-home .lab-band-head {margin-bottom:1px;}
+</style>
+<style>
+.gz-home .lab-econ-label {font-size:12px;}
+.gz-home .lab-econ-value {font-size:19px;}
+.gz-home .lab-econ-delta {font-size:12px;}
+.gz-home .lab-econ-sub {font-size:11px;}
+.gz-home .lab-econ-dated {font-size:9.5px;}
+.gz-home .lab-team-name {font-size:14.5px;}
+.gz-home .lab-standing {font-size:12.5px;}
+.gz-home .lab-team-last {font-size:11.5px;}
+</style>
+<style>
+.gz-home .gz-home-hero {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-items:stretch!important;gap:0!important;}
+.gz-home .gz-home-hero .gz-home-verse,.gz-home .gz-home-hero .gz-health {grid-column:span 1!important;justify-content:flex-start!important;align-items:stretch!important;gap:6px!important;padding:8px 13px 7px!important;}
+.gz-home .gz-home-hero .gz-home-verse {padding-left:0!important;border-left:0!important;}
+.gz-home .gz-home-hero .gz-health {padding-right:0!important;border-left:1px solid #ccc!important;}
+.gz-home .lab-hero-head {display:flex;justify-content:space-between;align-items:baseline;width:100%;gap:6px;}
+.gz-home .lab-hero-title {font:700 21px/1.12 Georgia,'Times New Roman',serif;letter-spacing:-.2px;white-space:nowrap;}
+.gz-home .lab-hero-source {font:500 12px/1.1 Arial,sans-serif;color:#444;white-space:nowrap;}
+.gz-home .gz-verse-copy {font-size:16px;line-height:1.25;margin-top:4px!important;}
+.gz-home .gz-verse-copy.gz-verse-long {font-size:15px;line-height:1.22;}
+.gz-home .gz-health-grid {grid-template-columns:minmax(74px,1.12fr) minmax(65px,.85fr) minmax(72px,.95fr) minmax(48px,.7fr) minmax(90px,1.1fr);column-gap:5px;row-gap:4px;}
+.gz-home .gz-rows tbody tr {height:37px!important;}
+.gz-home .gz-rows tbody td {padding-top:3px!important;padding-bottom:3px!important;}
+.gz-home .gz-rows td:first-child .label {font-size:12px!important;line-height:1.12!important;}
+.gz-home .gz-rows td:first-child .gz-subsection {font-size:15px!important;line-height:1.12!important;}
+.gz-home .gz-agenda-list {gap:3px!important;}
+.gz-home .gz-agenda-title {font-size:14px;}
+.gz-home .lab-game-name {font-size:13.5px;}
+.gz-home .lab-game-time {font-size:11.5px;}
+.gz-home .gz-weather-day>svg {width:28px!important;height:28px!important;flex-basis:28px;}
+.gz-home .lab-economy {padding-bottom:5px;}
+</style>
+<style>
+.gz-home .lab-teams {grid-template-columns:repeat(6,minmax(0,1fr));}
+.gz-home .lab-team {padding-left:6px;padding-right:6px;}
+.gz-home .lab-team-top {gap:4px;}
+.gz-home .lab-team-top img {width:19px;height:19px;}
+.gz-home .lab-team-name {font-size:13.5px;flex:0 1 auto;}
+.gz-home .lab-record {font-size:11.5px;white-space:nowrap;flex:0 0 auto;}
+.gz-home .lab-standing {font-size:11.5px;letter-spacing:-.1px;}
+.gz-home .lab-team-last {font-size:10.5px;letter-spacing:-.1px;}
+.gz-home .lab-pga-top {display:flex;align-items:baseline;justify-content:space-between;gap:4px;white-space:nowrap;}
+.gz-home .lab-pga-label {font-size:13.5px;font-weight:750;}
+.gz-home .lab-pga-mode {font-size:9.5px;color:#333;font-weight:650;overflow:hidden;text-overflow:ellipsis;}
+.gz-home .lab-pga-event {font-size:10.4px;line-height:1.1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gz-home .lab-pga-lead {display:flex;align-items:baseline;gap:3px;font-size:10.9px;font-weight:650;line-height:1.13;white-space:nowrap;}
+.gz-home .lab-pga-rank {flex:0 0 auto;min-width:15px;}
+.gz-home .lab-pga-player {flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.gz-home .lab-pga-score {flex:0 0 auto;}
+</style>
+<style>
+.gz-home .lab-weather-main {font-size:12.8px;line-height:1.16;white-space:normal;flex:1 1 auto;}
+.gz-home .lab-weather-more {font-size:12.4px;flex:0 0 auto;white-space:nowrap;}
+</style>
 <div class="layout layout--col layout--top gap--small gz gz-home">
-  <div class="flex flex--row flex--between flex--center-y w--full gz-mast">
-    <div class="flex flex--col gap--xsmall">
-      <span class="title title--large lg:title--xxlarge w--full text--left gz-title">Alvey Command Center</span>
-      <span class="label w--full text--left gz-weather-mast">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}</span>
+  {% assign today_index = nil %}
+  {% for forecast_day in weather.daily.time %}{% if forecast_day == today %}{% assign today_index = forloop.index0 %}{% break %}{% endif %}{% endfor %}
+  <div class="gz-mast w--full">
+    <div class="lab-title-row"><span class="gz-title">Alvey Command Center</span><span class="lab-date">{{ local_now | date: '%A, %B %-d' }}</span></div>
+    <div class="lab-weather-bar">
+      <div class="lab-weather-main">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}{% if use_detailed and weather_current_fresh %} · {% if wet_hour != nil %}Next precip ≥40% {% assign wet_day = wet_hour | slice: 0,10 %}{% if wet_day != today %}{{ wet_hour | date: '%a' }} {% endif %}{{ wet_hour | date: '%-I %p' }}{% elsif known_hours == 24 %}Precip &lt;40% next 24h{% else %}Precip timing —{% endif %}{% else %} · Precip timing unavailable{% endif %}</div>
+      <div class="lab-weather-more">{% if use_detailed and weather_current_fresh %}
+      {% assign solar_count = 0 %}{% capture solar_line %}{% for fd in weather.daily.time %}{% if fd >= today and solar_count < 2 %}
+        {% assign sr = weather.daily.sunrise[forloop.index0] %}{% assign ss = weather.daily.sunset[forloop.index0] %}
+        {% if sr != nil and sr > weather_local_iso and solar_count < 2 %}{% if solar_count > 0 %} · {% endif %}Sunrise {% if fd != today %}{{ sr | date: '%a' }} {% endif %}{{ sr | date: '%-I:%M %p' }}{% assign solar_count = solar_count | plus: 1 %}{% endif %}
+        {% if ss != nil and ss > weather_local_iso and solar_count < 2 %}{% if solar_count > 0 %} · {% endif %}Sunset {% if fd != today %}{{ ss | date: '%a' }} {% endif %}{{ ss | date: '%-I:%M %p' }}{% assign solar_count = solar_count | plus: 1 %}{% endif %}
+        {% endif %}{% if solar_count == 2 %}{% break %}{% endif %}{% endfor %}{% endcapture %}
+      {% if solar_count > 0 %}{{ solar_line | strip | strip_newlines }}{% else %}Sun timing unavailable{% endif %}
+      {% else %}Sun timing unavailable{% endif %}</div>
     </div>
-    <span class="label label--large gz-date">{{ local_now | date: '%A, %B %-d' }}</span>
   </div>
-
   <div class="grid grid--cols-12 gap--medium w--full gz-panels gz-home-hero">
-    <div class="col--span-7 flex flex--col gap--xsmall p--3 gz-panel gz-panel--lead gz-home-verse">
+    <div class="col--span-6 flex flex--col gap--xsmall p--3 gz-panel gz-home-verse">
+      <div class="lab-hero-head"><span class="lab-hero-title">Verse of the Day</span><span class="lab-hero-source">{% if daily_verse.title != blank %}{{ daily_verse.title | escape }} · NLT{% endif %}</span></div>
       {% if daily_verse.description != blank %}
-        <div class="flex flex--row flex--between w--full">
-          <span class="label label--small gz-verse-label">VERSE OF THE DAY</span>
-          <span class="label label--small">{{ daily_verse.title | escape }} · NLT</span>
-        </div>
         {% assign verse_length = daily_verse.description | size %}
         <p class="gz-verse-copy {% if verse_length > 165 %}gz-verse-long{% endif %}">{{ daily_verse.description | strip | escape }}</p>
       {% else %}
@@ -175,17 +343,14 @@
 
     {% assign hi = private_plugin_566179.merge_variables.dashboard %}
     {% assign cache = private_plugin_588998.merge_variables.step_cache %}
-    <div class="col--span-5 flex flex--col gap--xsmall p--2 gz-panel gz-panel--side gz-health"
+    <div class="col--span-6 flex flex--col gap--xsmall p--2 gz-panel gz-panel--side gz-health"
          data-health-card data-now="{{ trmnl.system.timestamp_utc }}" data-utc-offset="{{ trmnl.user.utc_offset }}"
          data-hi-readiness="{{ hi.series.readiness.values | last | escape }}" data-hi-readiness-date="{{ hi.series.readiness.dates | last | escape }}"
          data-hi-sleep="{{ hi.series.sleep_score.values | last | escape }}" data-hi-sleep-date="{{ hi.series.sleep_score.dates | last | escape }}"
          data-hi-as-of="{{ hi.as_of | escape }}">
-      <div class="flex flex--row flex--between w--full">
-        <span class="title title--small gz-subsection">Today's Balance</span>
-        <span class="label label--small label--gray">Oura · Apple steps</span>
-      </div>
+      <div class="lab-hero-head"><span class="lab-hero-title">Health Snapshot</span><span class="lab-hero-source">Oura · Apple steps</span></div>
       <div class="gz-health-grid">
-        <div></div><div class="gz-health-col">Split</div><div class="gz-health-col">Readiness</div><div class="gz-health-col">Sleep</div><div class="gz-health-col">Steps</div>
+        <div></div><div class="gz-health-col">Balance</div><div class="gz-health-col">Readiness</div><div class="gz-health-col">Sleep</div><div class="gz-health-col">Steps</div>
         {% assign health_people = "stu,ali" | split: "," %}
         {% for person in health_people %}
           {% if person == "stu" %}{% assign source = cache.stu %}{% assign person_name = "Stuart" %}{% else %}{% assign source = cache.ali %}{% assign person_name = "Ali" %}{% endif %}
@@ -203,13 +368,10 @@
     </div>
   </div>
 
-  <table class="table table--base gz-rows" data-table-limit="true" data-table-max-height="auto">
+  <table class="table table--base gz-rows"><colgroup><col style="width:9%"><col style="width:41%"><col style="width:23%"><col style="width:16%"><col style="width:11%"></colgroup>
     <thead>
       <tr>
-        <th class="w--24"><span class="label label--gray">DAY</span></th>
-        <th><span class="label label--gray">FAMILY</span></th>
-        <th class="w--64"><span class="label label--gray">GAMES</span></th>
-        <th class="w--52"><span class="label label--gray">WEATHER · PRECIP.</span></th>
+        <th><span class="label label--gray">DAY</span></th><th><span class="label label--gray">FAMILY</span></th><th><span class="label label--gray">GAMES</span></th><th><span class="label label--gray">WEATHER</span></th><th><span class="label label--gray">PRECIP. PEAK</span></th>
       </tr>
     </thead>
     <tbody>
@@ -265,20 +427,21 @@
                     {% assign source_calendar = event.calname | strip | downcase %}
                     {% if source_calendar == 'us holidays' %}{% assign owner = 'H' %}{% endif %}
                     {% assign day_events = day_events | plus: 1 %}
-                    <div class="gz-agenda-item" data-owner="{{ owner }}" data-agenda-kind="family">
+                    {% if day_events <= 4 %}<div class="gz-agenda-item" data-owner="{{ owner }}" data-agenda-kind="family">
                       {% render "agenda_owner_icon", owner: owner %}
                       <div class="gz-agenda-copy">
                         <span class="gz-agenda-title" data-clamp="1">{{ event.summary | default: 'Untitled event' | escape }}</span>
                         <span class="gz-agenda-when">{% if event.all_day %}All day{% elsif event_day < day %}Continues{% else %}{{ event.start | escape }}{% endif %}</span>
                       </div>
-                    </div>
+                    </div>{% endif %}
                   {% endif %}
                 {% endunless %}
               {% endfor %}
+              <span class="lab-none" data-lab-overflow data-total="{{ day_events }}"{% unless day_events > 4 %} style="display:none"{% endunless %}>{% if day_events > 4 %}+{{ day_events | minus: 4 }} more{% endif %}</span>
               {% if stu_calendar.events == nil and ali_calendar.events == nil %}
                 <span class="label label--gray w--full text--left">Calendar unavailable</span>
               {% elsif day_events == 0 %}
-                <span class="label label--gray w--full text--left">No events scheduled</span>
+                <span class="lab-none">No events</span>
               {% endif %}
               {% if stu_calendar.events == nil and ali_calendar.events != nil %}<span class="label label--small label--gray">Stuart calendar unavailable</span>{% elsif ali_calendar.events == nil and stu_calendar.events != nil %}<span class="label label--small label--gray">Ali calendar unavailable</span>{% endif %}
 {% comment %}CalendarMerge:day:end{% endcomment %}
@@ -290,15 +453,7 @@
               {% for game in sports.games %}
                 {% if game.day == day %}
                   {% assign day_games = day_games | plus: 1 %}
-                  <div class="flex flex--row gap--small w--full">
-                    {% if game.logo != blank %}
-                      <img class="image image-dither w--5 h--5" src="{{ game.logo | escape }}" alt="{{ game.team | escape }}">
-                    {% endif %}
-                    <div class="flex flex--col gap--none stretch">
-                      <span class="title title--small w--full text--left" data-clamp="1">{{ game.matchup | escape }}</span>
-                      <span class="label label--small w--full text--left">{{ game.time_label | escape }}</span>
-                    </div>
-                  </div>
+                  <div class="lab-game">{% if game.logo != blank %}<img class="image image-dither" src="{{ game.logo | escape }}" alt="{{ game.team | escape }}">{% endif %}<div class="lab-game-copy"><span class="lab-game-name">{{ game.matchup | escape }}</span><span class="lab-game-time">{{ game.time_label | escape }}</span></div></div>
                 {% endif %}
               {% endfor %}
               {% if day_games == 0 %}
@@ -317,25 +472,141 @@
                 <div class="gz-weather-copy">
                   <div class="gz-weather-top">
                     <span class="gz-weather-temps">H {% if weather.daily.temperature_2m_max[weather_index] != nil %}{{ weather.daily.temperature_2m_max[weather_index] | round }}°{% else %}—{% endif %} / L {% if weather.daily.temperature_2m_min[weather_index] != nil %}{{ weather.daily.temperature_2m_min[weather_index] | round }}°{% else %}—{% endif %}</span>
-                    <span class="gz-weather-precip">{% if chance != nil %}{{ chance | round }}%{% else %}—{% endif %}</span>
+                    
                   </div>
-                  <div class="gz-weather-desc">{{ condition | strip }}{% if use_detailed and amount != nil and amount >= 0.01 %} · {{ amount | round: 2 }}" water{% endif %}</div>
-                  {% if offset == 0 and use_detailed %}
-                    <div class="gz-weather-extra">{% if wet_hour != nil %}Next ≥40%: {% assign wet_day = wet_hour | slice: 0,10 %}{% if wet_day != today %}tomorrow {% endif %}{{ wet_hour | date: '%-I %p' }}{% elsif known_hours == 24 %}&lt;40% next 24h{% else %}Precip timing unavailable{% endif %}</div>
-                    {% if weather.daily.sunrise[weather_index] != nil and weather.daily.sunset[weather_index] != nil %}<div class="gz-weather-extra">Sun {{ weather.daily.sunrise[weather_index] | date: '%-I:%M %p' }}–{{ weather.daily.sunset[weather_index] | date: '%-I:%M %p' }}</div>{% endif %}
-                  {% endif %}
+                  <div class="gz-weather-desc">{{ condition | strip }}</div>
+
                 </div>
               </div>
             {% else %}
               <span class="label label--gray">Unavailable</span>
             {% endif %}
           </td>
+          <td>
+          {% if weather_index != nil and chance != nil %}
+            <div class="lab-precip">{{ chance | round }}%</div>
+            {% if use_detailed %}
+              {% assign nmax = -1 %}{% assign mmax = -1 %}{% assign amax = -1 %}{% assign emax = -1 %}{% assign hour_count = 0 %}{% assign wet_count = 0 %}
+              {% for ht in weather.hourly.time %}
+                {% assign hd = ht | slice: 0,10 %}
+                {% if hd == day %}
+                  {% assign hp = weather.hourly.precipitation_probability[forloop.index0] %}
+                  {% if hp != nil %}
+                    {% assign hour_count = hour_count | plus: 1 %}
+                    {% if hp >= 40 %}{% assign wet_count = wet_count | plus: 1 %}{% endif %}
+                    {% assign hh = ht | slice: 11,2 | plus: 0 %}
+                    {% if hh < 6 %}{% if hp > nmax %}{% assign nmax = hp %}{% endif %}
+                    {% elsif hh < 12 %}{% if hp > mmax %}{% assign mmax = hp %}{% endif %}
+                    {% elsif hh < 18 %}{% if hp > amax %}{% assign amax = hp %}{% endif %}
+                    {% else %}{% if hp > emax %}{% assign emax = hp %}{% endif %}{% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+              {% assign peak = nmax %}{% if mmax > peak %}{% assign peak = mmax %}{% endif %}{% if amax > peak %}{% assign peak = amax %}{% endif %}{% if emax > peak %}{% assign peak = emax %}{% endif %}
+              <div class="lab-precip-window">
+              {% if hour_count < 20 %}Timing —
+              {% elsif chance == 0 %}Dry forecast
+              {% elsif wet_count >= 21 and nmax >= 40 and mmax >= 40 and amax >= 40 and emax >= 40 %}All day
+              {% elsif peak <= 0 %}Timing —
+              {% elsif chance < 10 %}Very low
+              {% else %}
+                {% assign nearby = peak | minus: 10 %}{% if nearby < 10 %}{% assign nearby = 10 %}{% endif %}
+                {% assign hits = 0 %}{% capture periods %}{% if nmax >= nearby %}{% assign hits = hits | plus: 1 %}Night{% endif %}{% if mmax >= nearby %}{% if hits > 0 %}/{% endif %}{% assign hits = hits | plus: 1 %}AM{% endif %}{% if amax >= nearby %}{% if hits > 0 %}/{% endif %}{% assign hits = hits | plus: 1 %}PM{% endif %}{% if emax >= nearby %}{% if hits > 0 %}/{% endif %}{% assign hits = hits | plus: 1 %}Eve{% endif %}{% endcapture %}
+                {% if hits >= 2 %}{{ periods | strip }}{% elsif hits == 1 %}{% case periods %}{% when 'AM' %}Morning{% when 'PM' %}Afternoon{% when 'Eve' %}Evening{% else %}Night{% endcase %}{% else %}Timing —{% endif %}
+              {% endif %}
+              {% if amount != nil and amount >= 0.01 %}<br>{{ amount | round: 2 }}" water eq.{% endif %}
+              </div>
+            {% else %}<div class="lab-precip-window">Timing —</div>{% endif %}
+          {% else %}<span class="lab-none">—</span>{% endif %}
+          </td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
+  {% assign detail_sport = private_plugin_536256.merge_variables %}
+  {% assign market_data = private_plugin_537634.merge_variables %}
+  {% assign sports_fetched = detail_sport.updated_at | date: '%s' | plus: 0 %}{% assign sports_age = now_ts | minus: sports_fetched %}
+  <section class="lab-band">
+    <div class="lab-band-head"><span class="lab-kicker">Our teams</span><span class="lab-source">{% if detail_sport.updated_at != blank %}ESPN · {{ sports_fetched | plus: trmnl.user.utc_offset | date: '%b %-d %-I:%M %p' }}{% if sports_age > 7200 or sports_age < -300 or detail_sport.status != 'ok' %} · Stale / partial{% endif %}{% else %}ESPN · unavailable{% endif %}</span></div>
+    <div class="lab-teams">
+    {% for team in detail_sport.teams %}
+      <div class="lab-team">
+        <div class="lab-team-top">{% if team.logo != blank %}<img class="image image-dither" src="{{ team.logo | escape }}" alt="">{% endif %}<span class="lab-team-name">{{ team.name | escape }}</span>{% if team.record != blank %}<span class="lab-record">{{ team.record | escape }}</span>{% endif %}</div>
+        <div class="lab-standing">{% if team.standings.conference != blank %}{{ team.standings.conference | escape }}{% if team.standings.division != blank %} · {{ team.standings.division | escape }}{% endif %}{% elsif team.standings.division != blank %}{{ team.standings.division | escape }}{% elsif team.standing != blank %}{{ team.standing | escape }}{% else %}Standings —{% endif %}</div>
+        <div class="lab-team-last">{% if team.status != 'ok' %}Feed unavailable{% elsif team.last %}Last: {{ team.last.result | default: "Final" | escape }} {{ team.last.matchup | escape }} {{ team.last.score_label | escape }}{% else %}Last game —{% endif %}</div>
+      </div>
+    {% else %}<span class="lab-none">Standings unavailable</span>{% endfor %}
+    {% assign pga = detail_sport.pga %}
+    {% assign fedex = private_plugin_593797.merge_variables.fedexcup %}
+    {% assign pga_live = false %}{% if pga.status == "ok" and pga.state == "In progress" and sports_age <= 7200 and sports_age >= -300 %}{% assign pga_live = true %}{% endif %}
+    <div class="lab-team lab-pga">
+      <div class="lab-pga-top"><span class="lab-pga-label">PGA Tour</span><span class="lab-pga-mode">{% if pga_live %}Live{% elsif fedex.status == "ok" %}FedExCup ’{{ fedex.season | append: "" | slice: 2,2 }}{% elsif pga.status == "ok" and pga.state == "Final leaderboard" %}Last event{% else %}—{% endif %}</span></div>
+      {% if pga_live %}
+        <div class="lab-pga-event">{{ pga.name | escape }}</div>
+        {% for player in pga.leaders limit:3 %}<div class="lab-pga-lead"><span class="lab-pga-rank">{{ player.position | escape }}</span><span class="lab-pga-player">{{ player.name | escape }}</span><span class="lab-pga-score">{{ player.score | escape }}</span></div>{% else %}<span class="lab-none">Leaders unavailable</span>{% endfor %}
+      {% elsif fedex.status == "ok" %}
+        {% for player in fedex.leaders limit:3 %}<div class="lab-pga-lead"><span class="lab-pga-rank">{{ player.rank | escape }}</span><span class="lab-pga-player">{{ player.name | escape }}</span></div>{% endfor %}
+      {% elsif pga.status == "ok" and pga.state == "Final leaderboard" %}
+        <div class="lab-pga-event">{{ pga.name | escape }}</div>
+        {% for player in pga.leaders limit:3 %}<div class="lab-pga-lead"><span class="lab-pga-rank">{{ player.position | escape }}</span><span class="lab-pga-player">{{ player.name | escape }}</span><span class="lab-pga-score">{{ player.score | escape }}</span></div>{% else %}<span class="lab-none">Leaders unavailable</span>{% endfor %}
+      {% else %}<div class="lab-pga-event">No current leaders</div>{% endif %}
+    </div>
+    </div>
+  </section>
+  <section class="lab-band lab-economy">
+    <div class="lab-econ-head">
+      <div><span class="lab-kicker">Markets</span><span class="lab-source"> · Price return, equities delayed</span></div>
+      <div><span class="lab-kicker">Real estate</span><span class="lab-source"> · Hamilton Co. {% if market_data.housing.report.sold.period != blank %}{{ market_data.housing.report.sold.period | replace: "November","Nov" | replace: "December","Dec" | replace: "January","Jan" | escape }}{% endif %} · Mortgage: US</span></div>
+    </div>
+    <div class="lab-econ-grid">
+    {% assign returns = private_plugin_593797.merge_variables %}
+    {% for ticker in market_data.markets %}
+      {% assign ybase = nil %}{% case ticker.label %}{% when "S&P 500" %}{% assign ybase = returns.anchors.spx %}{% when "Eli Lilly" %}{% assign ybase = returns.anchors.lly %}{% when "Bitcoin" %}{% assign ybase = returns.anchors.btc %}{% endcase %}
+      {% assign quote_year = ticker.date | slice: 0,4 | plus: 0 %}
+      {% assign ytd = nil %}{% if ybase.status == "ok" and ybase.year == quote_year and ybase.close != nil and ybase.close > 0 and ticker.status == "ok" and ticker.price != nil and ticker.date != blank %}{% assign ytd = ticker.price | times: 100.0 | divided_by: ybase.close | minus: 100.0 | round: 1 %}{% endif %}
+      {% assign tq = ticker.date | date: '%s' | plus: 0 %}{% assign ta = now_ts | minus: tq %}
+      <div class="lab-econ-card"><div class="lab-econ-label">{{ ticker.label | escape }}{% if ticker.date != blank and tq > 0 %}<span class="lab-econ-dated"> · {% assign qday = tq | plus: trmnl.user.utc_offset | date: '%Y-%m-%d' %}{% if qday == today %}{{ tq | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}{% else %}{{ tq | plus: trmnl.user.utc_offset | date: '%b %-d' }}{% endif %}{% if ta > 7200 and qday == today %} old{% endif %}</span>{% endif %}</div>
+      <div class="lab-econ-numbers"><span class="lab-econ-value">{% if ticker.status == 'ok' and ticker.price_str != blank %}{{ ticker.price_str | escape }}{% else %}—{% endif %}</span></div>
+      <div class="lab-econ-sub">{% if ticker.label == 'Bitcoin' %}24h{% else %}Day{% endif %} {% if ticker.status == 'ok' and ticker.change_str != blank %}{% if ticker.change_str == '-0.00%' or ticker.change_str == '+0.00%' %}0.00%{% else %}{{ ticker.change_str | escape }}{% endif %}{% else %}—{% endif %} · YTD {% if ytd != nil %}{% if ytd > 0 %}+{% endif %}{{ ytd }}%{% else %}—{% endif %}</div></div>
+    {% else %}<span class="lab-none">Market data unavailable</span>{% endfor %}
+    {% assign housing = market_data.housing %}
+    {% assign report = housing.report %}
+    <div class="lab-econ-card lab-econ-divider">
+      <div class="lab-econ-label">Median sold</div>
+      <div class="lab-econ-numbers"><span class="lab-econ-value">{% if report.status == 'ok' and report.sold.display != blank %}${{ report.sold.display | escape }}{% else %}—{% endif %}</span></div>
+      <div class="lab-econ-sub">{% if report.status == 'ok' and report.sold.mom != nil %}MoM {% if report.sold.mom > 0 %}+{% endif %}{{ report.sold.mom | round }}%{% if report.sold.yoy != nil %} · YoY {% if report.sold.yoy > 0 %}+{% endif %}{{ report.sold.yoy | round }}%{% endif %}{% else %}No data{% endif %}</div>
+    </div>
+    <div class="lab-econ-card">
+      <div class="lab-econ-label">Days to pending</div>
+      <div class="lab-econ-numbers"><span class="lab-econ-value">{% if report.status == 'ok' and report.days.value != nil %}{{ report.days.value | round }}d{% else %}—{% endif %}</span></div>
+      <div class="lab-econ-sub">{% if report.status == 'ok' and report.days.mom != nil %}MoM {% if report.days.mom > 0 %}+{% endif %}{{ report.days.mom | round }}%{% if report.days.yoy != nil %} · YoY {% if report.days.yoy > 0 %}+{% endif %}{{ report.days.yoy | round }}%{% endif %}{% else %}No data{% endif %}</div>
+    </div>
+    {% assign mort = housing.mortgage %}
+    <div class="lab-econ-card">
+      <div class="lab-econ-label">30y mortgage{% if mort.date != blank %} <span class="lab-econ-dated">· {{ mort.date | date: '%b %-d' }}</span>{% endif %}</div>
+      <div class="lab-econ-numbers"><span class="lab-econ-value">{% if mort.value != nil and mort.date != blank %}{{ mort.value | round: 2 }}%{% else %}—{% endif %}</span></div>
+      <div class="lab-econ-sub">4W {% if mort.four_week_points != nil and mort.date != blank %}{% if mort.four_week_points > 0 %}+{% endif %}{{ mort.four_week_points | round: 2 }}pp{% else %}—{% endif %} · 1Y {% if mort.year_points != nil and mort.date != blank %}{% if mort.year_points > 0 %}+{% endif %}{{ mort.year_points | round: 2 }}pp{% else %}—{% endif %}</div>
+    </div>
+    </div>
+  </section>
 </div>
-<div class="title_bar">
-  <span class="title">{{ trmnl.plugin_settings.instance_name | escape }}</span>
-  <span class="instance">7 days · ET · °F · ESPN / Open-Meteo{% if sports.status != 'ok' %} · Sports incomplete{% endif %}</span>
-</div>
+<script>
+(function(){
+  function fit(){
+    const lay=document.querySelector('.gz-home'), end=document.querySelector('.lab-economy');
+    if(!lay||!end)return;
+    const viewport=Math.max(document.documentElement.clientHeight,window.innerHeight||0), bottom=viewport-12;
+    if(!Number.isFinite(bottom)||bottom<lay.getBoundingClientRect().top+100)return;
+    const lists=Array.from(lay.querySelectorAll('.gz-agenda-list'));
+    for(let i=0;i<21&&end.getBoundingClientRect().bottom>bottom;i++){
+      const rows=lists.map(list=>({list,items:Array.from(list.querySelectorAll('[data-agenda-kind="family"]')).filter(x=>x.style.display!=='none'),badge:list.querySelector('[data-lab-overflow]')})).filter(x=>x.badge&&x.items.length>1);
+      rows.sort((a,b)=>b.items.length-a.items.length);const row=rows[0];if(!row)break;
+      row.items[row.items.length-1].style.display='none';
+      const remain=row.items.length-1, total=Number(row.badge.dataset.total);
+      if(Number.isInteger(total)&&total>=remain){row.badge.textContent='+'+(total-remain)+' more';row.badge.style.display='block';}
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit,{once:true});else fit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
+</script>
