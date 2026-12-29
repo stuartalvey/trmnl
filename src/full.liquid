@@ -313,6 +313,42 @@
 .gz-home .lab-weather-main {font-size:12.8px;line-height:1.16;white-space:normal;flex:1 1 auto;}
 .gz-home .lab-weather-more {font-size:12.4px;flex:0 0 auto;white-space:nowrap;}
 </style>
+<style>
+/* Adaptive, priority-based layout v6. Safe defaults without JS. */
+.gz-home .gz-rows { flex:0 0 auto!important; }
+.gz-home .lab-hero-source {min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:right;}
+.gz-home .gz-home-verse {min-height:0;justify-content:flex-start!important;}
+.gz-home .gz-verse-copy {overflow-wrap:anywhere;max-height:137px;overflow:hidden;}
+.gz-home .gz-verse-copy.verse-excerpt {position:relative;}
+.gz-home .lab-verse-note {font-size:11px;font-weight:700;color:#333;line-height:1.1;}
+.gz-home .lab-extra {display:none;}
+.gz-home [data-lab-hidden="true"] {display:none!important;}
+.gz-home .lab-agenda-overflow,.gz-home .lab-game-overflow {font-size:12px;color:#333;font-weight:700;line-height:1.12;}
+.gz-home .lab-game-copy {min-width:0;}
+.gz-home .lab-game-name {min-width:0;}
+.gz-home .lab-weather-bar {flex-wrap:wrap;gap:4px 12px;}
+.gz-home .lab-weather-more {max-width:100%;white-space:normal;margin-left:auto;}
+.gz-home .lab-precip-window {overflow-wrap:anywhere;}
+.gz-home .lab-econ-sub {white-space:normal;overflow-wrap:anywhere;}
+.gz-home .lab-econ-value {overflow-wrap:anywhere;}
+.gz-home .lab-econ-card {min-width:0;}
+.gz-home.fit-compact {gap:2px!important;}
+.gz-home.fit-compact .gz-rows tbody tr {height:31px!important;}
+.gz-home.fit-compact .gz-rows tbody td {padding-top:1px!important;padding-bottom:1px!important;}
+.gz-home.fit-compact .gz-agenda-list {gap:1px!important;}
+.gz-home.fit-compact .lab-game {gap:4px;}
+.gz-home.fit-compact .gz-agenda-title {font-size:13px;line-height:1.1;}
+.gz-home.fit-compact .gz-agenda-when,.gz-home.fit-compact .lab-game-time {font-size:11px;}
+.gz-home.fit-compact .gz-weather-day>svg {width:24px!important;height:24px!important;flex-basis:24px;}
+.gz-home.fit-compact .lab-team-last {display:none;}
+.gz-home.fit-compact .gz-home-hero .gz-panel {padding-top:2px!important;padding-bottom:2px!important;}
+.gz-home.fit-extreme .gz-rows tbody tr {height:27px!important;}
+.gz-home.fit-extreme .gz-rows tbody td {padding-top:0!important;padding-bottom:0!important;}
+.gz-home.fit-extreme .gz-rows td:first-child .label {font-size:11px!important;}
+.gz-home.fit-extreme .gz-weather-day>svg {width:21px!important;height:21px!important;flex-basis:21px;}
+.gz-home.fit-extreme .gz-weather-temps {font-size:13px!important;}
+.gz-home.fit-extreme .gz-weather-desc,.gz-home.fit-extreme .lab-precip-window {font-size:10.5px!important;}
+</style>
 <div class="layout layout--col layout--top gap--small gz gz-home">
   {% assign today_index = nil %}
   {% for forecast_day in weather.daily.time %}{% if forecast_day == today %}{% assign today_index = forloop.index0 %}{% break %}{% endif %}{% endfor %}
@@ -335,7 +371,7 @@
       <div class="lab-hero-head"><span class="lab-hero-title">Verse of the Day</span><span class="lab-hero-source">{% if daily_verse.title != blank %}{{ daily_verse.title | escape }} · NLT{% endif %}</span></div>
       {% if daily_verse.description != blank %}
         {% assign verse_length = daily_verse.description | size %}
-        <p class="gz-verse-copy {% if verse_length > 165 %}gz-verse-long{% endif %}">{{ daily_verse.description | strip | escape }}</p>
+        <p class="gz-verse-copy {% if verse_length > 165 %}gz-verse-long{% endif %}">{{ daily_verse.description | strip_html | strip | escape }}</p><span class="lab-verse-note" style="display:none">Excerpt · full reading at Bible reference</span>
       {% else %}
         <span class="label w--full text--left">Verse of the day unavailable</span>
       {% endif %}
@@ -427,7 +463,7 @@
                     {% assign source_calendar = event.calname | strip | downcase %}
                     {% if source_calendar == 'us holidays' %}{% assign owner = 'H' %}{% endif %}
                     {% assign day_events = day_events | plus: 1 %}
-                    {% if day_events <= 4 %}<div class="gz-agenda-item" data-owner="{{ owner }}" data-agenda-kind="family">
+                    {% if day_events <= 12 %}<div class="gz-agenda-item{% if day_events > 4 %} lab-extra{% endif %}" data-owner="{{ owner }}" data-agenda-kind="family">
                       {% render "agenda_owner_icon", owner: owner %}
                       <div class="gz-agenda-copy">
                         <span class="gz-agenda-title" data-clamp="1">{{ event.summary | default: 'Untitled event' | escape }}</span>
@@ -437,7 +473,7 @@
                   {% endif %}
                 {% endunless %}
               {% endfor %}
-              <span class="lab-none" data-lab-overflow data-total="{{ day_events }}"{% unless day_events > 4 %} style="display:none"{% endunless %}>{% if day_events > 4 %}+{{ day_events | minus: 4 }} more{% endif %}</span>
+              <span class="lab-agenda-overflow" data-lab-overflow data-total="{{ day_events }}"{% unless day_events > 4 %} style="display:none"{% endunless %}>{% if day_events > 4 %}+{{ day_events | minus: 4 }} more{% endif %}</span>
               {% if stu_calendar.events == nil and ali_calendar.events == nil %}
                 <span class="label label--gray w--full text--left">Calendar unavailable</span>
               {% elsif day_events == 0 %}
@@ -453,9 +489,10 @@
               {% for game in sports.games %}
                 {% if game.day == day %}
                   {% assign day_games = day_games | plus: 1 %}
-                  <div class="lab-game">{% if game.logo != blank %}<img class="image image-dither" src="{{ game.logo | escape }}" alt="{{ game.team | escape }}">{% endif %}<div class="lab-game-copy"><span class="lab-game-name">{{ game.matchup | escape }}</span><span class="lab-game-time">{{ game.time_label | escape }}</span></div></div>
+                  {% if day_games <= 8 %}<div class="lab-game{% if day_games > 3 %} lab-extra{% endif %}">{% if game.logo != blank %}<img class="image image-dither" src="{{ game.logo | escape }}" alt="{{ game.team | escape }}">{% endif %}<div class="lab-game-copy"><span class="lab-game-name">{{ game.matchup | escape }}</span><span class="lab-game-time">{{ game.time_label | escape }}</span></div></div>{% endif %}
                 {% endif %}
               {% endfor %}
+              <span class="lab-game-overflow" data-game-overflow data-total="{{ day_games }}"{% unless day_games > 3 %} style="display:none"{% endunless %}>{% if day_games > 3 %}+{{ day_games | minus: 3 }} games{% endif %}</span>
               {% if day_games == 0 %}
                 <span class="label label--gray w--full text--left">{% if sports.status == 'ok' %}—{% else %}Unavailable{% endif %}</span>
               {% endif %}
@@ -526,16 +563,16 @@
   {% assign detail_sport = private_plugin_536256.merge_variables %}
   {% assign market_data = private_plugin_537634.merge_variables %}
   {% assign sports_fetched = detail_sport.updated_at | date: '%s' | plus: 0 %}{% assign sports_age = now_ts | minus: sports_fetched %}
-  <section class="lab-band">
+  <section class="lab-band lab-sports">
     <div class="lab-band-head"><span class="lab-kicker">Our teams</span><span class="lab-source">{% if detail_sport.updated_at != blank %}ESPN · {{ sports_fetched | plus: trmnl.user.utc_offset | date: '%b %-d %-I:%M %p' }}{% if sports_age > 7200 or sports_age < -300 or detail_sport.status != 'ok' %} · Stale / partial{% endif %}{% else %}ESPN · unavailable{% endif %}</span></div>
     <div class="lab-teams">
-    {% for team in detail_sport.teams %}
+    {% for team in detail_sport.teams limit:5 %}
       <div class="lab-team">
         <div class="lab-team-top">{% if team.logo != blank %}<img class="image image-dither" src="{{ team.logo | escape }}" alt="">{% endif %}<span class="lab-team-name">{{ team.name | escape }}</span>{% if team.record != blank %}<span class="lab-record">{{ team.record | escape }}</span>{% endif %}</div>
         <div class="lab-standing">{% if team.standings.conference != blank %}{{ team.standings.conference | escape }}{% if team.standings.division != blank %} · {{ team.standings.division | escape }}{% endif %}{% elsif team.standings.division != blank %}{{ team.standings.division | escape }}{% elsif team.standing != blank %}{{ team.standing | escape }}{% else %}Standings —{% endif %}</div>
         <div class="lab-team-last">{% if team.status != 'ok' %}Feed unavailable{% elsif team.last %}Last: {{ team.last.result | default: "Final" | escape }} {{ team.last.matchup | escape }} {{ team.last.score_label | escape }}{% else %}Last game —{% endif %}</div>
       </div>
-    {% else %}<span class="lab-none">Standings unavailable</span>{% endfor %}
+    {% else %}<span class="lab-none" style="grid-column:span 5">Standings unavailable</span>{% endfor %}
     {% assign pga = detail_sport.pga %}
     {% assign fedex = private_plugin_593797.merge_variables.fedexcup %}
     {% assign pga_live = false %}{% if pga.status == "ok" and pga.state == "In progress" and sports_age <= 7200 and sports_age >= -300 %}{% assign pga_live = true %}{% endif %}
@@ -560,15 +597,17 @@
     </div>
     <div class="lab-econ-grid">
     {% assign returns = private_plugin_593797.merge_variables %}
-    {% for ticker in market_data.markets %}
-      {% assign ybase = nil %}{% case ticker.label %}{% when "S&P 500" %}{% assign ybase = returns.anchors.spx %}{% when "Eli Lilly" %}{% assign ybase = returns.anchors.lly %}{% when "Bitcoin" %}{% assign ybase = returns.anchors.btc %}{% endcase %}
+    {% assign market_labels = "S&P 500,Eli Lilly,Bitcoin" | split: "," %}
+    {% for ticker_label in market_labels %}
+      {% assign ticker = market_data.markets | where: "label", ticker_label | first %}
+      {% assign ybase = nil %}{% case ticker_label %}{% when "S&P 500" %}{% assign ybase = returns.anchors.spx %}{% when "Eli Lilly" %}{% assign ybase = returns.anchors.lly %}{% when "Bitcoin" %}{% assign ybase = returns.anchors.btc %}{% endcase %}
       {% assign quote_year = ticker.date | slice: 0,4 | plus: 0 %}
       {% assign ytd = nil %}{% if ybase.status == "ok" and ybase.year == quote_year and ybase.close != nil and ybase.close > 0 and ticker.status == "ok" and ticker.price != nil and ticker.date != blank %}{% assign ytd = ticker.price | times: 100.0 | divided_by: ybase.close | minus: 100.0 | round: 1 %}{% endif %}
       {% assign tq = ticker.date | date: '%s' | plus: 0 %}{% assign ta = now_ts | minus: tq %}
-      <div class="lab-econ-card"><div class="lab-econ-label">{{ ticker.label | escape }}{% if ticker.date != blank and tq > 0 %}<span class="lab-econ-dated"> · {% assign qday = tq | plus: trmnl.user.utc_offset | date: '%Y-%m-%d' %}{% if qday == today %}{{ tq | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}{% else %}{{ tq | plus: trmnl.user.utc_offset | date: '%b %-d' }}{% endif %}{% if ta > 7200 and qday == today %} old{% endif %}</span>{% endif %}</div>
+      <div class="lab-econ-card"><div class="lab-econ-label">{{ ticker_label | escape }}{% if ticker.date != blank and tq > 0 %}<span class="lab-econ-dated"> · {% assign qday = tq | plus: trmnl.user.utc_offset | date: '%Y-%m-%d' %}{% if qday == today %}{{ tq | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}{% else %}{{ tq | plus: trmnl.user.utc_offset | date: '%b %-d' }}{% endif %}{% if ta > 7200 and qday == today %} old{% endif %}</span>{% endif %}</div>
       <div class="lab-econ-numbers"><span class="lab-econ-value">{% if ticker.status == 'ok' and ticker.price_str != blank %}{{ ticker.price_str | escape }}{% else %}—{% endif %}</span></div>
-      <div class="lab-econ-sub">{% if ticker.label == 'Bitcoin' %}24h{% else %}Day{% endif %} {% if ticker.status == 'ok' and ticker.change_str != blank %}{% if ticker.change_str == '-0.00%' or ticker.change_str == '+0.00%' %}0.00%{% else %}{{ ticker.change_str | escape }}{% endif %}{% else %}—{% endif %} · YTD {% if ytd != nil %}{% if ytd > 0 %}+{% endif %}{{ ytd }}%{% else %}—{% endif %}</div></div>
-    {% else %}<span class="lab-none">Market data unavailable</span>{% endfor %}
+      <div class="lab-econ-sub">{% if ticker_label == 'Bitcoin' %}24h{% else %}Day{% endif %} {% if ticker.status == 'ok' and ticker.change_str != blank %}{% if ticker.change_str == '-0.00%' or ticker.change_str == '+0.00%' %}0.00%{% else %}{{ ticker.change_str | escape }}{% endif %}{% else %}—{% endif %} · YTD {% if ytd != nil %}{% if ytd > 0 %}+{% endif %}{{ ytd }}%{% else %}—{% endif %}</div></div>
+    {% endfor %}
     {% assign housing = market_data.housing %}
     {% assign report = housing.report %}
     <div class="lab-econ-card lab-econ-divider">
@@ -592,21 +631,79 @@
 </div>
 <script>
 (function(){
+  let originalVerse=null;
+  const $$=(r,s)=>Array.from(r.querySelectorAll(s));
   function fit(){
-    const lay=document.querySelector('.gz-home'), end=document.querySelector('.lab-economy');
-    if(!lay||!end)return;
-    const viewport=Math.max(document.documentElement.clientHeight,window.innerHeight||0), bottom=viewport-12;
-    if(!Number.isFinite(bottom)||bottom<lay.getBoundingClientRect().top+100)return;
-    const lists=Array.from(lay.querySelectorAll('.gz-agenda-list'));
-    for(let i=0;i<21&&end.getBoundingClientRect().bottom>bottom;i++){
-      const rows=lists.map(list=>({list,items:Array.from(list.querySelectorAll('[data-agenda-kind="family"]')).filter(x=>x.style.display!=='none'),badge:list.querySelector('[data-lab-overflow]')})).filter(x=>x.badge&&x.items.length>1);
-      rows.sort((a,b)=>b.items.length-a.items.length);const row=rows[0];if(!row)break;
-      row.items[row.items.length-1].style.display='none';
-      const remain=row.items.length-1, total=Number(row.badge.dataset.total);
-      if(Number.isInteger(total)&&total>=remain){row.badge.textContent='+'+(total-remain)+' more';row.badge.style.display='block';}
+    const lay=document.querySelector('.gz-home'), econ=lay&&lay.querySelector('.lab-economy'), sports=lay&&lay.querySelector('.lab-sports');
+    if(!lay||!econ||!sports)return;
+    const top=lay.getBoundingClientRect().top;
+    const viewport=document.documentElement.clientHeight||window.innerHeight;
+    const box=lay.getBoundingClientRect();
+    // Use the actual panel bounds, not document scroll height.
+    const bottom=Math.min(viewport-8,box.bottom-3);
+    if(!Number.isFinite(bottom)||bottom<top+180)return;
+    lay.classList.remove('fit-compact','fit-extreme');
+    const hidden=(el,value)=>{el.dataset.labHidden=value?'true':'false';};
+    hidden(econ,false);hidden(sports,false);
+    const rows=$$(lay,'.gz-rows tbody tr');
+    const groups=rows.flatMap((row,index)=>{
+      const list=row.querySelector('.gz-agenda-list'), game=row.querySelector('[data-game-overflow]');
+      return [{index,kind:'events',items:list?$$(list,'[data-agenda-kind="family"]'):[],badge:list&&list.querySelector('[data-lab-overflow]')},
+        {index,kind:'games',items:$$(row,'.lab-game'),badge:game}];
+    }).filter(g=>g.badge);
+    function badge(g){
+      const total=Number(g.badge.dataset.total),shown=g.items.filter(x=>x.dataset.labHidden!=='true').length;
+      const omitted=Number.isFinite(total)?Math.max(0,total-shown):0;
+      g.badge.textContent=omitted?'+'+omitted+(g.kind==='games'?' games':' more'):'';
+      g.badge.style.display=omitted?'block':'none';
     }
+    groups.forEach(g=>{g.items.forEach(x=>{x.classList.remove('lab-extra');hidden(x,false)});badge(g)});
+    const verse=lay.querySelector('.gz-verse-copy'), note=lay.querySelector('.lab-verse-note');
+    function fitVerse(maxHeight,minFont){
+      if(!verse)return;
+      if(originalVerse===null)originalVerse=verse.textContent.trim();
+      verse.textContent=originalVerse;verse.style.maxHeight='none';verse.classList.remove('verse-excerpt');
+      if(note)note.style.display='none';
+      const start=originalVerse.length>165?15:16;
+      let font=start;
+      verse.style.fontSize=font+'px';
+      while(verse.getBoundingClientRect().height>maxHeight&&font>minFont){font-=1;verse.style.fontSize=font+'px';}
+      if(verse.getBoundingClientRect().height>maxHeight){
+        const words=originalVerse.split(/\s+/);
+        let lo=0,hi=words.length;
+        while(lo<hi){const mid=Math.ceil((lo+hi)/2);verse.textContent=words.slice(0,mid).join(' ')+'…';if(verse.getBoundingClientRect().height<=maxHeight-14)lo=mid;else hi=mid-1;}
+        // A single extremely long token also has a bounded, explicit excerpt.
+        if(lo===0){let l=0,h=originalVerse.length;while(l<h){const mid=Math.ceil((l+h)/2);verse.textContent=originalVerse.slice(0,mid)+'…';if(verse.getBoundingClientRect().height<=maxHeight-14)l=mid;else h=mid-1;}verse.textContent=originalVerse.slice(0,l)+'…';}
+        else verse.textContent=words.slice(0,lo).join(' ')+'…';
+        verse.classList.add('verse-excerpt');if(note)note.style.display='block';
+      }
+    }
+    fitVerse(137,13);
+    const lastBottom=()=>Math.max(...Array.from(lay.children).filter(x=>getComputedStyle(x).display!=='none').map(x=>x.getBoundingClientRect().bottom));
+    const fits=()=>lastBottom()<=bottom+.5;
+    // Preserve whole schedule before optional financial and team cards.
+    if(!fits()){hidden(econ,true);}
+    if(!fits()){lay.classList.add('fit-compact');fitVerse(110,13);}
+    if(!fits()){hidden(sports,true);}
+    if(!fits()){lay.classList.add('fit-extreme');fitVerse(88,13);}
+    // Reduce games before family events; subtract from busiest/later days first.
+    function trim(kind,min){
+      let budget=groups.reduce((n,g)=>n+g.items.length,0);
+      while(!fits()&&budget-->0){
+        const candidates=groups.filter(g=>g.kind===kind).map(g=>({g,shown:g.items.filter(x=>x.dataset.labHidden!=='true')})).filter(g=>g.shown.length>min);
+        candidates.sort((a,b)=> (b.shown.length-a.shown.length)|| (b.g.index-a.g.index));
+        if(!candidates.length)break;
+        const {g,shown}=candidates[0];hidden(shown[shown.length-1],true);badge(g);
+      }
+    }
+    trim('games',1);trim('events',1);
+    trim('games',0);trim('events',0);
+    lay.dataset.fitResult=fits()?'fit':'overflow';
+    lay.dataset.fitMode=lay.classList.contains('fit-extreme')?'extreme':lay.classList.contains('fit-compact')?'compact':'normal';
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit,{once:true});else fit();
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  function run(){fit();requestAnimationFrame(fit);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
+  window.addEventListener('load',run,{once:true});
 })();
 </script>
