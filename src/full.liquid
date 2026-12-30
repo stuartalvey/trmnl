@@ -333,6 +333,10 @@
 .gz-home .lab-econ-value {overflow-wrap:anywhere;}
 .gz-home .lab-econ-card {min-width:0;}
 .gz-home.fit-compact {gap:2px!important;}
+.gz-home.fit-market .gz-rows tbody tr {height:31px!important;}
+.gz-home.fit-market .gz-rows tbody td {padding-top:1px!important;padding-bottom:1px!important;}
+.gz-home.fit-market .gz-agenda-list {gap:1px!important;}
+.gz-home.fit-market .gz-home-hero .gz-panel {padding-top:3px!important;padding-bottom:3px!important;}
 .gz-home.fit-compact .gz-rows tbody tr {height:31px!important;}
 .gz-home.fit-compact .gz-rows tbody td {padding-top:1px!important;padding-bottom:1px!important;}
 .gz-home.fit-compact .gz-agenda-list {gap:1px!important;}
@@ -368,6 +372,16 @@
 .gz-home.fit-compact .gz-health-extra {padding-bottom:3px;gap:3px 6px;}
 </style>
 <style>
+/* Strict current-day wellness and single-line schedule titles, Dec 30. */
+.gz-home .gz-agenda-copy {min-width:0!important;width:0!important;flex:1 1 0!important;white-space:nowrap!important;}
+.gz-home .gz-agenda-title {display:block!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;overflow-wrap:normal!important;word-break:normal!important;}
+.gz-home .gz-agenda-when {flex:0 0 auto!important;white-space:nowrap!important;}
+.gz-home .gz-health-extra {flex-wrap:nowrap!important;gap:3px 5px!important;white-space:nowrap!important;overflow:hidden;}
+.gz-home .gz-health-extra>span {flex:0 0 auto;min-width:0;white-space:nowrap!important;}
+.gz-home .gz-health-extra[hidden],.gz-home .gz-health-extra>span[hidden] {display:none!important;}
+.gz-home .gz-health-extra.detail-tight {gap:2px 3px!important;font-size:10px;}
+.gz-home .gz-health-extra.detail-tight b {font-size:11px!important;}
+.gz-home .gz-health-extra.detail-no-notes small {display:none!important;}
 /* Newspaper masthead: same footprint, stronger identity. */
 .gz-home .gz-title {font-size:35px!important;line-height:1.02!important;letter-spacing:-.45px!important;}
 .gz-home .lab-date {display:flex;align-items:baseline;gap:9px;white-space:nowrap;font-size:13.5px;}
@@ -422,7 +436,7 @@
             <div class="gz-health-cell"><span class="gz-health-step" data-steps>—</span><small class="gz-health-inline-note" data-step-note></small></div>
           </div>
         {% endfor %}
-          <div class="gz-health-extra" data-stu-extra>
+          <div class="gz-health-extra" data-stu-extra hidden>
             <span class="gz-health-extra-label">Stu Detail:</span>
             <span>HRV <b data-extra-hrv>—</b><small data-extra-hrv-note></small></span>
             <span>Sleep HR <b data-extra-hr>—</b><small data-extra-hr-note></small></span>
@@ -498,7 +512,7 @@
                     {% if day_events <= 12 %}<div class="gz-agenda-item{% if day_events > 4 %} lab-extra{% endif %}" data-owner="{{ owner }}" data-agenda-kind="family">
                       {% render "agenda_owner_icon", owner: owner %}
                       <div class="gz-agenda-copy">
-                        <span class="gz-agenda-title" data-clamp="1">{{ event.summary | default: 'Untitled event' | escape }}</span>
+                        <span class="gz-agenda-title">{{ event.summary | default: 'Untitled event' | escape }}</span>
                         <span class="gz-agenda-when">{% if event.all_day %}All day{% elsif event_day < day %}Continues{% else %}{{ event.start | escape }}{% endif %}</span>
                       </div>
                     </div>{% endif %}
@@ -674,7 +688,7 @@
     // Use the actual panel bounds, not document scroll height.
     const bottom=Math.min(viewport-8,box.bottom-3);
     if(!Number.isFinite(bottom)||bottom<top+180)return;
-    lay.classList.remove('fit-compact','fit-extreme');
+    lay.classList.remove('fit-compact','fit-extreme','fit-market');
     const hidden=(el,value)=>{el.dataset.labHidden=value?'true':'false';};
     hidden(econ,false);hidden(sports,false);
     const rows=$$(lay,'.gz-rows tbody tr');
@@ -713,8 +727,9 @@
     fitVerse(137,13);
     const lastBottom=()=>Math.max(...Array.from(lay.children).filter(x=>getComputedStyle(x).display!=='none').map(x=>x.getBoundingClientRect().bottom));
     const fits=()=>lastBottom()<=bottom+.5;
-    // Preserve whole schedule before optional financial and team cards.
-    if(!fits()){hidden(econ,true);}
+    // Try compact spacing, preserving every schedule entry and optional card, before dropping markets.
+    if(!fits()){lay.classList.add('fit-market');fitVerse(125,13);}
+    if(!fits()){lay.classList.remove('fit-market');fitVerse(137,13);hidden(econ,true);}
     if(!fits()){lay.classList.add('fit-compact');fitVerse(110,13);}
     if(!fits()){hidden(sports,true);}
     if(!fits()){lay.classList.add('fit-extreme');fitVerse(88,13);}
@@ -731,7 +746,7 @@
     trim('games',1);trim('events',1);
     trim('games',0);trim('events',0);
     lay.dataset.fitResult=fits()?'fit':'overflow';
-    lay.dataset.fitMode=lay.classList.contains('fit-extreme')?'extreme':lay.classList.contains('fit-compact')?'compact':'normal';
+    lay.dataset.fitMode=lay.classList.contains('fit-extreme')?'extreme':lay.classList.contains('fit-compact')?'compact':lay.classList.contains('fit-market')?'market':'normal';
   }
   function run(){fit();requestAnimationFrame(fit);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run();
