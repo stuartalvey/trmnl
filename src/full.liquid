@@ -46,14 +46,14 @@
   {% assign weather_age = local_now | minus: weather_source_ts %}
 {% endif %}
 {% assign weather_current_fresh = false %}{% if weather_age != nil and weather_age >= -3600 and weather_age <= 10800 %}{% assign weather_current_fresh = true %}{% endif %}
-{% assign wet_hour = nil %}{% assign checked_hours = 0 %}{% assign known_hours = 0 %}
+{% assign peak_precip_hour = nil %}{% assign peak_precip = -1 %}{% assign checked_hours = 0 %}{% assign known_hours = 0 %}
 {% if use_detailed %}
   {% for time in weather.hourly.time %}
     {% if time >= weather_local_iso and checked_hours < 24 %}
       {% assign chance = weather.hourly.precipitation_probability[forloop.index0] %}
       {% if chance != nil %}
         {% assign known_hours = known_hours | plus: 1 %}
-        {% if wet_hour == nil and chance >= 40 %}{% assign wet_hour = time %}{% endif %}
+        {% if chance > peak_precip %}{% assign peak_precip = chance %}{% assign peak_precip_hour = time %}{% endif %}
       {% endif %}
       {% assign checked_hours = checked_hours | plus: 1 %}
     {% endif %}
@@ -391,7 +391,7 @@
   <div class="gz-mast w--full">
     <div class="lab-title-row"><span class="gz-title">The Alvey Times</span><span class="lab-date"><small class="lab-edition">DAILY EDITION</small> {{ local_now | date: '%A, %B %-d, %Y' }}</span></div>
     <div class="lab-weather-bar">
-      <div class="lab-weather-main">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}{% if use_detailed and weather_current_fresh %} · {% if wet_hour != nil %}Next precip ≥40% {% assign wet_day = wet_hour | slice: 0,10 %}{% if wet_day != today %}{{ wet_hour | date: '%a' }} {% endif %}{{ wet_hour | date: '%-I %p' }}{% elsif known_hours == 24 %}Precip &lt;40% next 24h{% else %}Precip timing —{% endif %}{% else %} · Precip timing unavailable{% endif %}</div>
+      <div class="lab-weather-main">Noblesville{% if weather_current_fresh and weather.current.temperature_2m != nil %} · Now {{ weather.current.temperature_2m | round }}°F{% if use_detailed and weather.current.apparent_temperature != nil %}, feels {{ weather.current.apparent_temperature | round }}°{% endif %}{% if use_detailed and weather.current.wind_speed_10m != nil %} · Wind {{ weather.current.wind_speed_10m | round }}{% if weather.current.wind_gusts_10m != nil and weather.current.wind_gusts_10m > weather.current.wind_speed_10m %} / gust {{ weather.current.wind_gusts_10m | round }}{% endif %} mph{% endif %}{% if use_detailed and weather.current.relative_humidity_2m != nil %} · Humidity {{ weather.current.relative_humidity_2m | round }}%{% endif %}{% elsif weather.current.time != nil %} · Current conditions stale{% else %} · Current conditions unavailable{% endif %}{% if use_detailed and weather_current_fresh %} · {% if known_hours == 24 and peak_precip_hour != nil %}24h precip peak {% if peak_precip > 0 and peak_precip < 1 %}&lt;1{% else %}{{ peak_precip | round }}{% endif %}%{% if peak_precip > 0 %} · {% assign peak_day = peak_precip_hour | slice: 0,10 %}{% if peak_day != today %}{{ peak_precip_hour | date: '%a' }} {% endif %}{{ peak_precip_hour | date: '%-I %p' }}{% endif %}{% else %}Precip timing —{% endif %}{% else %} · Precip timing unavailable{% endif %}</div>
       <div class="lab-weather-more">{% if use_detailed and weather_current_fresh %}
       {% assign solar_count = 0 %}{% capture solar_line %}{% for fd in weather.daily.time %}{% if fd >= today and solar_count < 2 %}
         {% assign sr = weather.daily.sunrise[forloop.index0] %}{% assign ss = weather.daily.sunset[forloop.index0] %}
