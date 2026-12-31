@@ -1,3 +1,8 @@
+{% comment %}ALVEY_NYE_20261231_TEMPORARY{% endcomment %}
+{% assign nye_time = trmnl.system.timestamp_utc | plus: 0 %}
+{% if nye_time >= 1798753200 and nye_time < 1798779600 %}
+{% render "alvey_nye_2026", timestamp: trmnl.system.timestamp_utc, utc_offset: trmnl.user.utc_offset %}
+{% else %}
 
 
 
@@ -470,3 +475,4 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
 window.addEventListener('load',run,{once:true});
 })();
 </script>
+{% endif %}
