@@ -374,74 +374,7 @@
 <div class="lab-econ-numbers"><span class="lab-econ-value">{% if mort.value != nil and mort.date != blank %}{{ mort.value | round: 2 }}%{% else %}—{% endif %}</span></div>
 <div class="lab-econ-sub">4W {% if mort.four_week_points != nil and mort.date != blank %}{% if mort.four_week_points > 0 %}+{% endif %}{{ mort.four_week_points | round: 2 }}pp{% else %}—{% endif %} · 1Y {% if mort.year_points != nil and mort.date != blank %}{% if mort.year_points > 0 %}+{% endif %}{{ mort.year_points | round: 2 }}pp{% else %}—{% endif %}</div>
 </div>{% endcapture %}
-{% assign pw = private_plugin_597741.merge_variables.print_watch %}
-{% assign pw_ts = pw.observed_at | date: '%s' | plus: 0 %}
-{% assign pw_age = now_ts | minus: pw_ts %}
-{% assign pw_state = pw.state | upcase %}
-{% assign pw_active = false %}
-{% if pw.active == true and pw_ts > 0 and pw_age >= -60 and pw_age <= 1200 and pw.job_key != blank and pw.percent != nil and pw.percent >= 0 and pw.percent <= 100 %}
-  {% if pw_state == 'RUNNING' or pw_state == 'PAUSE' or pw_state == 'PAUSED' or pw_state == 'PREPARE' or pw_state == 'PREPARING' %}
-    {% assign pw_active = true %}
-  {% endif %}
-{% endif %}
-{% if pw_active %}
-  {% assign left_rotation = 'markets' %}
-  {% assign rotate_hour = local_now | date: '%H' | plus: 0 %}
-  {% assign alternate_hour = rotate_hour | modulo: 2 %}
-  {% if alternate_hour == 1 %}{% assign left_rotation = 'realestate' %}{% endif %}
-  {% if gd_ready and rotate_minute >= 15 %}{% assign left_rotation = 'graham' %}{% endif %}
-{% assign pw_market_count = market_data.markets | where: 'status', 'ok' | size %}
-{% assign pw_re_ready = false %}{% if market_data.housing.report.status == 'ok' or market_data.housing.mortgage.value != nil %}{% assign pw_re_ready = true %}{% endif %}
-{% if left_rotation == 'markets' and pw_market_count == 0 and pw_re_ready %}{% assign left_rotation = 'realestate' %}{% elsif left_rotation == 'realestate' and pw_re_ready == false and pw_market_count > 0 %}{% assign left_rotation = 'markets' %}{% endif %}
-  {% assign camera_ts = pw.camera_at | date: '%s' | plus: 0 %}
-  {% assign camera_age = now_ts | minus: camera_ts %}
-  {% assign camera_prefix = pw.camera_data_uri | slice: 0,23 %}
-  {% assign camera_length = pw.camera_data_uri | size %}
-  {% assign pw_camera = false %}
-  {% if camera_ts > 0 and camera_age >= -60 and camera_age <= 1200 and pw.camera_job_key == pw.job_key and pw.run_id != blank and pw.camera_run_id == pw.run_id and camera_prefix == 'data:image/jpeg;base64,' and camera_length <= 3800 %}
-    {% assign pw_camera = true %}
-  {% endif %}
-  {% assign finish_ts = pw.finish_at | date: '%s' | plus: 0 %}
-  <section class="lab-band lab-economy" data-printwatch="active" data-rotation="{{ left_rotation | escape }}">
-    <div class="lab-printwatch-columns">
-      <div class="lab-printwatch-left">
-        <div class="lab-printwatch-head">
-          {% case left_rotation %}
-          {% when 'graham' %}<span class="lab-kicker">Graham’s Day</span><span class="lab-source"> · Updated {{ gd_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</span>
-          {% when 'realestate' %}<span class="lab-kicker">Real Estate</span><span class="lab-source"> · Hamilton Co. {% if market_data.housing.report.sold.period != blank %}{{ market_data.housing.report.sold.period | replace: "November","Nov" | replace: "December","Dec" | replace: "January","Jan" | escape }}{% endif %} · Mortgage: US</span>
-          {% else %}<span class="lab-kicker">Markets</span><span class="lab-source"> · Price return, equities delayed</span>
-          {% endcase %}
-        </div>
-        <div class="lab-econ-grid">
-          {% case left_rotation %}
-          {% when 'graham' %}{{ pw_graham_cards }}
-          {% when 'realestate' %}{{ pw_realestate_cards }}
-          {% else %}{{ pw_markets_cards }}
-          {% endcase %}
-        </div>
-      </div>
-      <div class="lab-printwatch-right">
-        <div class="lab-printwatch-head"><span class="lab-kicker">Print Watch</span><span class="lab-source"> · P1S · {{ pw_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</span></div>
-        <div class="lab-printwatch-body{% if pw_camera %} has-camera{% endif %}">
-          <div>
-            <div class="lab-printwatch-job">{{ pw.job_label | default: pw.job_key | escape }}</div>
-            <div class="lab-printwatch-state"><span><strong>{{ pw.percent | round }}%</strong> {% if pw_state == 'PAUSE' or pw_state == 'PAUSED' %}Paused{% elsif pw_state == 'PREPARE' or pw_state == 'PREPARING' %}Preparing{% else %}Printing{% endif %}</span>
-              {% if pw_state == 'PAUSE' or pw_state == 'PAUSED' %}<span>Waiting to resume</span>
-              {% elsif finish_ts > now_ts %}
-                {% assign finish_local = finish_ts | plus: trmnl.user.utc_offset %}
-                {% assign finish_day = finish_local | date: '%Y-%m-%d' %}
-                <span>ETA {% if finish_day != today %}{{ finish_local | date: '%b %-d' }} {% endif %}{{ finish_local | date: '%-I:%M%p' | downcase }}</span>
-              {% else %}<span>ETA —</span>{% endif %}
-            </div>
-            <div class="lab-printwatch-progress"><span style="width:{{ pw.percent | at_least: 0 | at_most: 100 | round }}%"></span></div>
-            <div class="lab-printwatch-meta">{% if pw.layer != nil and pw.layers != nil and pw.layers > 0 %}Layer {{ pw.layer }}/{{ pw.layers }}{% else %}Layer —{% endif %}{% if pw.milestone != blank %} · {{ pw.milestone | escape }}{% endif %}</div>
-          </div>
-          {% if pw_camera %}<div><img class="lab-printwatch-camera" src="{{ pw.camera_data_uri | escape }}" alt="Latest printer camera snapshot"><div class="lab-printwatch-cap">Camera {{ camera_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</div></div>{% endif %}
-        </div>
-      </div>
-    </div>
-  </section>
-{% else %}
+{% assign pw = private_plugin_597741.merge_variables.print_watch %}{% assign pw_ts = pw.observed_at | date: '%s' | plus: 0 %}{% assign pw_age = now_ts | minus: pw_ts %}{% assign pw_state = pw.state | upcase %}{% assign pw_active = false %}{% if pw.active == true and pw_ts > 0 and pw_age >= -60 and pw_age <= 1200 and pw.job_key != blank and pw.percent != nil and pw.percent >= 0 and pw.percent <= 100 %}{% if pw_state == 'RUNNING' or pw_state == 'PAUSE' or pw_state == 'PAUSED' or pw_state == 'PREPARE' or pw_state == 'PREPARING' %}{% assign pw_active = true %}{% endif %}{% endif %}{% if pw_active %}{% assign left_rotation = 'markets' %}{% assign rotate_hour = local_now | date: '%H' | plus: 0 %}{% assign alternate_hour = rotate_hour | modulo: 2 %}{% if alternate_hour == 1 %}{% assign left_rotation = 'realestate' %}{% endif %}{% if gd_ready and rotate_minute >= 15 %}{% assign left_rotation = 'graham' %}{% endif %}{% assign pw_market_count = market_data.markets | where: 'status', 'ok' | size %}{% assign pw_re_ready = false %}{% if market_data.housing.report.status == 'ok' or market_data.housing.mortgage.value != nil %}{% assign pw_re_ready = true %}{% endif %}{% if left_rotation == 'markets' and pw_market_count == 0 and pw_re_ready %}{% assign left_rotation = 'realestate' %}{% elsif left_rotation == 'realestate' and pw_re_ready == false and pw_market_count > 0 %}{% assign left_rotation = 'markets' %}{% endif %}{% assign camera_ts = pw.camera_at | date: '%s' | plus: 0 %}{% assign camera_age = now_ts | minus: camera_ts %}{% assign camera_prefix = pw.camera_data_uri | slice: 0,23 %}{% assign camera_length = pw.camera_data_uri | size %}{% assign pw_camera = false %}{% if camera_ts > 0 and camera_age >= -60 and camera_age <= 1200 and pw.camera_job_key == pw.job_key and pw.run_id != blank and pw.camera_run_id == pw.run_id and camera_prefix == 'data:image/jpeg;base64,' and camera_length <= 3800 %}{% assign pw_camera = true %}{% endif %}{% assign finish_ts = pw.finish_at | date: '%s' | plus: 0 %}<section class="lab-band lab-economy" data-printwatch="active" data-rotation="{{ left_rotation | escape }}"><div class="lab-printwatch-columns"><div class="lab-printwatch-left"><div class="lab-printwatch-head">{% case left_rotation %}{% when 'graham' %}<span class="lab-kicker">Graham’s Day</span><span class="lab-source"> · Updated {{ gd_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</span>{% when 'realestate' %}<span class="lab-kicker">Real Estate</span><span class="lab-source"> · Hamilton Co. {% if market_data.housing.report.sold.period != blank %}{{ market_data.housing.report.sold.period | replace: "November","Nov" | replace: "December","Dec" | replace: "January","Jan" | escape }}{% endif %} · Mortgage: US</span>{% else %}<span class="lab-kicker">Markets</span><span class="lab-source"> · Price return, equities delayed</span>{% endcase %}</div><div class="lab-econ-grid">{% case left_rotation %}{% when 'graham' %}{{ pw_graham_cards }}{% when 'realestate' %}{{ pw_realestate_cards }}{% else %}{{ pw_markets_cards }}{% endcase %}</div></div><div class="lab-printwatch-right"><div class="lab-printwatch-head"><span class="lab-kicker">Print Watch</span><span class="lab-source"> · P1S · {{ pw_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</span></div><div class="lab-printwatch-body{% if pw_camera %} has-camera{% endif %}"><div><div class="lab-printwatch-job">{{ pw.job_label | default: pw.job_key | escape }}</div><div class="lab-printwatch-state"><strong>{{ pw.percent | round }}%</strong><span>{% if pw_state == 'PAUSE' or pw_state == 'PAUSED' %}Paused{% elsif pw_state == 'PREPARE' or pw_state == 'PREPARING' %}Preparing{% else %}Printing{% endif %}</span><div class="lab-printwatch-progress"><span style="width:{{ pw.percent | at_least: 0 | at_most: 100 | round }}%"></span></div></div><div class="lab-printwatch-info">{% if pw_state == 'PAUSE' or pw_state == 'PAUSED' %}<div><b>Waiting to resume</b></div>{% elsif finish_ts > now_ts %}{% assign finish_local = finish_ts | plus: trmnl.user.utc_offset %}{% assign finish_day = finish_local | date: '%Y-%m-%d' %}<div><span>Finish</span> <b>{% if finish_day != today %}{{ finish_local | date:'%b %-d' }} {% endif %}{{ finish_local | date:'%-I:%M%p' | downcase }}</b></div>{% assign mins = finish_ts | minus: now_ts | divided_by: 60 | round %}{% assign hrs = mins | divided_by: 60 %}{% assign rem = mins | modulo: 60 %}<div><span>Remaining</span> <b>{% if hrs > 0 %}{{ hrs }}h {% endif %}{{ rem }}m</b></div>{% else %}<div><span>Finish</span> <b>—</b></div>{% if pw.remaining_minutes != nil and pw.remaining_minutes >= 0 %}<div><span>Remaining</span> <b>{{ pw.remaining_minutes | round }}m</b></div>{% endif %}{% endif %}<div><span>Layer</span> <b>{% if pw.layer != nil and pw.layers != nil and pw.layers > 0 %}{{ pw.layer }}/{{ pw.layers }}{% else %}—{% endif %}</b>{% if pw.milestone != blank %} · {{ pw.milestone | escape }}{% endif %}</div></div></div>{% if pw_camera %}<div><img class="lab-printwatch-camera" src="{{ pw.camera_data_uri | escape }}" alt="Latest printer camera snapshot"><div class="lab-printwatch-cap">Camera {{ camera_ts | plus: trmnl.user.utc_offset | date: '%-I:%M%p' | downcase }}</div></div>{% endif %}</div></div></div></section>{% else %}
 <section class="lab-band lab-economy" data-rotation="{% if rotate_graham %}graham{% else %}realestate{% endif %}">
 <div class="lab-econ-head">
 <div><span class="lab-kicker">Markets</span><span class="lab-source"> · Price return, equities delayed</span></div>
