@@ -404,7 +404,8 @@ lay.style.removeProperty('gap');$(lay,'.gz-rows tbody tr').forEach(r=>r.style.re
 const top=lay.getBoundingClientRect().top;
 const viewport=document.documentElement.clientHeight||window.innerHeight;
 const box=lay.getBoundingClientRect();
-const bottom=Math.min(viewport-8,box.bottom-3);
+const activePrint=econ.dataset.printwatch==='active';
+const bottom=Math.min(viewport-(activePrint?16:8),box.bottom-(activePrint?12:3));
 if(!Number.isFinite(bottom)||bottom<top+180)return;
 lay.classList.remove('fit-compact','fit-extreme','fit-market');
 const hidden=(el,value)=>{el.dataset.labHidden=value?'true':'false';};
