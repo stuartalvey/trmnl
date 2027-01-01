@@ -327,7 +327,7 @@
 {% assign rotate_minute = local_now | date: '%M' | plus: 0 %}
 {% assign gd_tomorrow = local_now | plus: 86400 | date: '%Y-%m-%d' %}
 {% assign gd_ready = false %}
-{% if gd.date == today and gd.prep_for == gd_tomorrow and gd_ts > 0 and gd_age >= -300 and gd_age <= 7200 and gd.feeds_logged != nil and gd.feeds_planned != nil and gd.bags_planned != nil and gd.bags_thawing != nil and gd.review_date != blank %}{% assign gd_ready = true %}{% endif %}
+{% if gd.date == today and gd.prep_for == gd_tomorrow and gd_ts > 0 and gd_age >= -300 and gd_age <= 7200 and gd.feeds_logged != nil and gd.feeds_planned != nil and gd.bags_planned != nil and gd.bags_thawing != nil and gd.freezer_bags != nil and gd.current_mix_label != blank and gd.ali_sessions_logged != nil and gd.ali_sessions_planned != nil and gd.ali_nursed != nil and gd.ali_pumped != nil %}{% assign gd_ready = true %}{% endif %}
 {% assign rotate_graham = false %}{% if gd_ready and rotate_minute >= 15 %}{% assign rotate_graham = true %}{% endif %}
 <section class="lab-band lab-economy" data-rotation="{% if rotate_graham %}graham{% else %}realestate{% endif %}">
 <div class="lab-econ-head">
@@ -350,19 +350,19 @@
 
 {% if rotate_graham %}
 <div class="lab-econ-card lab-econ-divider">
-<div class="lab-econ-label">Today · Day {{ gd.day }}</div>
-<div class="lab-econ-numbers"><span class="lab-econ-value">{{ gd.feeds_logged }}/{{ gd.feeds_planned }}</span></div>
-<div class="lab-econ-sub">Daytime feeds logged</div>
+<div class="lab-econ-label">Graham’s Feeds</div>
+<div class="lab-econ-numbers" style="justify-content:flex-start"><span class="lab-econ-value">{{ gd.feeds_logged }}/{{ gd.feeds_planned }}</span><span class="lab-econ-dated">feeds · {{ gd.current_mix_label | escape }}</span></div>
+<div class="lab-econ-sub" style="white-space:normal;overflow-wrap:anywhere">{% if gd.next_mix_date != blank and gd.next_mix_label != blank %}Next {{ gd.next_mix_label | escape }} · {{ gd.next_mix_date | date: '%b %-d' }}{% else %}No next mix change{% endif %}</div>
 </div>
 <div class="lab-econ-card">
-<div class="lab-econ-label">Tomorrow prep</div>
-<div class="lab-econ-numbers"><span class="lab-econ-value">{{ gd.bags_thawing }}/{{ gd.bags_planned }}</span></div>
-<div class="lab-econ-sub">Bags thawing · {{ gd.freezer_bags }} frozen</div>
+<div class="lab-econ-label">Ali’s Sessions</div>
+<div class="lab-econ-numbers" style="justify-content:flex-start"><span class="lab-econ-value">{{ gd.ali_sessions_logged }}/{{ gd.ali_sessions_planned }}</span><span class="lab-econ-dated">{{ gd.ali_nursed }} nurse · {{ gd.ali_pumped }} pump</span></div>
+<div class="lab-econ-sub" style="white-space:normal;overflow-wrap:anywhere">{% if gd.review_date != blank and gd.review_label != blank %}{{ gd.review_date | date: '%b %-d' }} · {{ gd.review_label | escape }}{% else %}No next taper step{% endif %}</div>
 </div>
 <div class="lab-econ-card">
-<div class="lab-econ-label">Next milestone</div>
-<div class="lab-econ-numbers"><span class="lab-econ-value">{{ gd.review_date | date: '%b %-d' }}</span></div>
-<div class="lab-econ-sub">Plan review{% if gd.next_mix_date != blank %} · mix {{ gd.next_mix_date | date: '%b %-d' }}{% endif %}</div>
+<div class="lab-econ-label">Inventory &amp; Prep</div>
+<div class="lab-econ-numbers" style="justify-content:flex-start"><span class="lab-econ-value">{{ gd.bags_thawing }}/{{ gd.bags_planned }}</span><span class="lab-econ-dated">bags thawing</span></div>
+<div class="lab-econ-sub">{{ gd.freezer_bags }} bags frozen</div>
 </div>
 {% else %}
 {% assign housing = market_data.housing %}
