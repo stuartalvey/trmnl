@@ -252,4 +252,13 @@
 
 .gz-home.fit-extreme .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 240px;}.gz-home.fit-extreme .lab-printwatch-camera{height:70px;}
 .gz-home.fit-extreme .lab-printwatch-left .lab-econ-grid{min-height:0;}
-.gz-home .lab-printwatch-left .lab-econ-divider{border-left:0;}</style>
+.gz-home .lab-printwatch-left .lab-econ-divider{border-left:0;}</style><style>
+/* Active print footer must fit even when the renderer captures before JS runs. */
+.gz-home:has(.lab-economy[data-printwatch="active"]){gap:3px!important;}
+.gz-home:has(.lab-economy[data-printwatch="active"]) .gz-home-hero .gz-panel{padding-top:3px!important;padding-bottom:3px!important;}
+.gz-home:has(.lab-economy[data-printwatch="active"]) .gz-rows tbody tr{height:31px!important;}
+.gz-home:has(.lab-economy[data-printwatch="active"]) .gz-rows tbody td{padding-top:1px!important;padding-bottom:1px!important;}
+.gz-home:has(.lab-economy[data-printwatch="active"]) .gz-agenda-list{gap:1px!important;}
+.gz-home:has(.lab-economy[data-printwatch="active"]) .lab-economy{padding-bottom:10px;}
+.gz-home:has(.lab-economy[data-printwatch="active"]).fit-extreme .gz-rows tbody tr{height:27px!important;}
+</style>
