@@ -390,12 +390,15 @@
   {% assign alternate_hour = rotate_hour | modulo: 2 %}
   {% if alternate_hour == 1 %}{% assign left_rotation = 'realestate' %}{% endif %}
   {% if gd_ready and rotate_minute >= 15 %}{% assign left_rotation = 'graham' %}{% endif %}
+{% assign pw_market_count = market_data.markets | where: 'status', 'ok' | size %}
+{% assign pw_re_ready = false %}{% if market_data.housing.report.status == 'ok' or market_data.housing.mortgage.value != nil %}{% assign pw_re_ready = true %}{% endif %}
+{% if left_rotation == 'markets' and pw_market_count == 0 and pw_re_ready %}{% assign left_rotation = 'realestate' %}{% elsif left_rotation == 'realestate' and pw_re_ready == false and pw_market_count > 0 %}{% assign left_rotation = 'markets' %}{% endif %}
   {% assign camera_ts = pw.camera_at | date: '%s' | plus: 0 %}
   {% assign camera_age = now_ts | minus: camera_ts %}
   {% assign camera_prefix = pw.camera_data_uri | slice: 0,23 %}
   {% assign camera_length = pw.camera_data_uri | size %}
   {% assign pw_camera = false %}
-  {% if camera_ts > 0 and camera_age >= -60 and camera_age <= 1200 and pw.camera_job_key == pw.job_key and camera_prefix == 'data:image/jpeg;base64,' and camera_length <= 3800 %}
+  {% if camera_ts > 0 and camera_age >= -60 and camera_age <= 1200 and pw.camera_job_key == pw.job_key and pw.run_id != blank and pw.camera_run_id == pw.run_id and camera_prefix == 'data:image/jpeg;base64,' and camera_length <= 3800 %}
     {% assign pw_camera = true %}
   {% endif %}
   {% assign finish_ts = pw.finish_at | date: '%s' | plus: 0 %}
