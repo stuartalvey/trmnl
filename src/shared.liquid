@@ -234,8 +234,8 @@
 .gz-home .lab-printwatch-left .lab-econ-sub{font-size:11.5px;line-height:1.2;margin-top:5px;}
 .gz-home .lab-printwatch-right{border-left:1px solid #444;padding-left:9px;min-width:0;}
 .gz-home .lab-printwatch-head{margin-bottom:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.gz-home .lab-printwatch-body{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:center;}
-.gz-home .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 166px;}
+.gz-home .lab-printwatch-body{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:start;}
+.gz-home .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 216px;}
 .gz-home .lab-printwatch-job{font-size:13.5px;line-height:1.15;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .gz-home .lab-printwatch-state{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;margin-top:4px;}
 .gz-home .lab-printwatch-state strong{font-size:23px;font-weight:800;line-height:1;white-space:nowrap;}
@@ -245,11 +245,11 @@
 .gz-home .lab-printwatch-info div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .gz-home .lab-printwatch-info div>span{font-weight:500;display:inline-block;min-width:69px;}
 .gz-home .lab-printwatch-info b{font-weight:750;}
-.gz-home .lab-printwatch-camera{width:166px;height:93px;display:block;object-fit:contain;filter:grayscale(1);border:1px solid #555;}
-.gz-home .lab-printwatch-cap{font-size:10px;text-align:right;line-height:1.05;color:#444;}
-.gz-home.fit-compact .lab-printwatch-camera{height:74px;width:132px;}
-.gz-home.fit-compact .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 132px;}
-.gz-home.fit-extreme .lab-printwatch-camera{height:58px;width:104px;}
-.gz-home.fit-extreme .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 104px;}
+.gz-home .lab-printwatch-shot{min-width:0;position:relative;align-self:start;}.gz-home .lab-printwatch-camera{width:100%;height:auto;aspect-ratio:16/9;display:block;object-fit:contain;filter:grayscale(1);border:1px solid #555;}
+.gz-home .lab-printwatch-cap{position:absolute;bottom:1px;right:1px;padding:1px 3px;background:#fafafa;font-size:9px;text-align:right;line-height:1.05;color:#222;}
+
+.gz-home.fit-compact .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 180px;}
+
+.gz-home.fit-extreme .lab-printwatch-body.has-camera{grid-template-columns:minmax(0,1fr) 144px;}
 .gz-home.fit-extreme .lab-printwatch-left .lab-econ-grid{min-height:0;}
 .gz-home .lab-printwatch-left .lab-econ-divider{border-left:0;}</style>
